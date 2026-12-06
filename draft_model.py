@@ -1,11 +1,5 @@
 """Generate a draft constrained to the evidence collected for this request."""
 
-import json
-import subprocess
-import tempfile
-from pathlib import Path
-
-
 SECTIONS = ("card_summary", "situation", "change", "verified", "remaining")
 SECTION_SCHEMA = {
     "type": "object",
@@ -38,29 +32,6 @@ INSTRUCTIONS = """당신은 AI 코딩 에이전트 실패 사례집 편집자입
 
 class DraftError(Exception):
     pass
-
-
-def generate(evidence):
-    prompt = INSTRUCTIONS + json.dumps({key: evidence[key] for key in ("repo", "target_url", "pull", "sources", "warnings")}, ensure_ascii=False)
-    with tempfile.TemporaryDirectory(prefix="casebook-draft-") as directory:
-        schema = Path(directory) / "schema.json"
-        output = Path(directory) / "draft.json"
-        schema.write_text(json.dumps(DRAFT_SCHEMA), encoding="utf-8")
-        try:
-            command = [
-                "codex", "exec", "--cd", directory, "--skip-git-repo-check", "--ephemeral",
-                "--ignore-user-config", "--ignore-rules", "--sandbox", "read-only",
-                "--disable", "shell_tool", "--disable", "apps", "--disable", "hooks", "--disable", "multi_agent",
-                "-c", 'web_search="disabled"', "-c", 'approval_policy="never"',
-                "-c", 'model_reasoning_effort="low"', "--color", "never",
-                "--output-schema", str(schema), "--output-last-message", str(output), "-",
-            ]
-            subprocess.run(command, input=prompt, text=True, capture_output=True, check=True, timeout=120)
-            draft = json.loads(output.read_text(encoding="utf-8"))
-        except (OSError, subprocess.SubprocessError, ValueError) as exc:
-            raise DraftError("AI 초안을 만들지 못했어요. Codex CLI 로그인 상태를 확인한 뒤 다시 시도해 주세요.") from exc
-
-    return clean_draft(draft, evidence)
 
 
 def clean_draft(draft, evidence):

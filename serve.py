@@ -7,8 +7,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from community import CommunityStore
-from draft_model import DraftError, generate
+from draft_model import DraftError
 from github_evidence import CollectionError, GitHubError, collect
+from openai_drafts import generate
 
 
 STATIC = {"/", "/index.html", "/draft.html", "/write.html", "/styles.css", "/cases.js", "/app.js", "/draft.js", "/write.js"}
