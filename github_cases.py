@@ -66,7 +66,7 @@ def safe_source(link, repo):
     )
 
 
-def draft_candidate(case_id, repo, url):
+def draft_candidate(case_id, repo, url, make_draft):
     evidence = None
     try:
         evidence = collect(url, request=public_api)
@@ -78,7 +78,7 @@ def draft_candidate(case_id, repo, url):
     except (CollectionError, DraftError, ValueError) as error:
         fail(case_id, error)
         return False
-    return generate_saved(case_id, evidence)
+    return generate_saved(case_id, evidence, make_draft)
 
 
 def fail(case_id, error, evidence=None):
@@ -86,11 +86,11 @@ def fail(case_id, error, evidence=None):
             str(error), json.dumps(evidence, ensure_ascii=False) if evidence else None, case_id)
 
 
-def generate_saved(case_id, evidence):
+def generate_saved(case_id, evidence, make_draft=None):
     saved = json.dumps(evidence, ensure_ascii=False)
     execute("UPDATE github_drafts SET evidence = ? WHERE id = ?", saved, case_id)
     try:
-        draft = generate(evidence)
+        draft = (make_draft or generate)(evidence)
     except DraftError as error:
         fail(case_id, error, evidence)
         return False
@@ -99,17 +99,17 @@ def generate_saved(case_id, evidence):
     return True
 
 
-def retry_draft(record):
+def retry_draft(record, make_draft):
     case_id = record["id"]
     if record["state"] != "failed" or not record["evidence"]:
         raise ValueError("저장된 GitHub 자료가 있는 실패 사례만 다시 초안으로 만들 수 있어요.")
     if not execute("UPDATE github_drafts SET state = 'collecting' WHERE id = ? AND state = 'failed' RETURNING id", case_id):
         raise ValueError("이미 다른 화면에서 초안을 만들고 있어요.")
-    completed = generate_saved(case_id, record["evidence"])
+    completed = generate_saved(case_id, record["evidence"], make_draft)
     return {"id": case_id, "state": "pending" if completed else "failed"}
 
 
-def run_daily():
+def run_daily(make_draft=None):
     day = datetime.now(SEOUL).date()
     stamp = day.isoformat()
     if execute("SELECT day FROM crawl_runs WHERE day = ?", stamp):
@@ -135,7 +135,7 @@ def run_daily():
     if not work:
         return {"collected": 0, "drafted": 0, "failed": 0}
     with ThreadPoolExecutor(max_workers=min(3, len(work))) as pool:
-        drafted = sum(pool.map(lambda item: draft_candidate(*item), work))
+        drafted = sum(pool.map(lambda item: draft_candidate(*item, make_draft), work))
     return {"collected": len(work), "drafted": drafted, "failed": len(work) - drafted}
 
 
@@ -213,11 +213,11 @@ def reviewed_case(record, body):
     }
 
 
-def decide(case_id, body):
+def decide(case_id, body, make_draft=None):
     record = get_review(case_id)
     decision = body.get("decision")
     if decision == "retry":
-        return retry_draft(record)
+        return retry_draft(record, make_draft)
     if decision == "publish" and record["state"] == "pending":
         item = reviewed_case(record, body)
         result = execute(

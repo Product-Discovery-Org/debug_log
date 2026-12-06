@@ -12,9 +12,9 @@ MODEL = "openai/gpt-4.1-mini"
 ENDPOINT = "https://ai-gateway.vercel.sh/v1/chat/completions"
 
 
-def generate(evidence):
+def generate(evidence, oidc_token=None):
     openai_key = os.environ.get("OPENAI_API_KEY")
-    token = openai_key or os.environ.get("AI_GATEWAY_API_KEY") or os.environ.get("VERCEL_OIDC_TOKEN")
+    token = openai_key or os.environ.get("AI_GATEWAY_API_KEY") or oidc_token or os.environ.get("VERCEL_OIDC_TOKEN")
     endpoint = "https://api.openai.com/v1/chat/completions" if openai_key else ENDPOINT
     model = MODEL.split("/", 1)[1] if openai_key else MODEL
     if not token:
