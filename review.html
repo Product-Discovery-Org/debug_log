@@ -6,6 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>공개 사례 검토 · 디버그로그</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="cases.js"></script>
+  <script defer src="case-view.js"></script>
   <script defer src="review.js"></script>
 </head>
 <body>
@@ -15,7 +17,7 @@
     </div>
   </header>
   <main class="shell write-page">
-    <h1>공개 사례 검토</h1>
+    <h1 id="review-page-title">공개 사례 검토</h1>
     <form id="review-login" class="write-form">
       <label for="review-token">운영자 접근 키
         <input id="review-token" type="password" required autocomplete="current-password">
@@ -27,34 +29,45 @@
       <h2 id="review-list-title">수집된 사례</h2>
       <ul id="review-list" class="review-list"></ul>
     </section>
-    <section id="review-detail" class="review-inbox" aria-labelledby="review-detail-title" hidden>
-      <h2 id="review-detail-title">사례 초안</h2>
-      <p><a id="review-original" class="source-link" target="_blank" rel="noopener noreferrer">GitHub 원본 보기 ↗</a></p>
-      <details id="review-evidence" class="story-section">
-        <summary>수집된 출처 확인</summary>
-        <ol id="review-sources" class="review-list"></ol>
-      </details>
-      <div id="review-retry-actions" class="write-actions" hidden>
-        <button id="review-retry" type="button" class="button-muted">저장된 원문으로 초안 다시 만들기</button>
-      </div>
-      <form id="review-form" class="write-form" hidden>
-        <label for="review-title">제목
-          <input id="review-title" name="title" required maxlength="100">
-        </label>
-        <label for="review-status">공개할 해결 상태
-          <select id="review-status" name="status" required>
-            <option value="">상태를 선택하세요</option>
-            <option value="verified">해결 완료</option>
-            <option value="unverified">검증 미확인</option>
-            <option value="open">미해결</option>
-          </select>
-        </label>
-        <div id="review-sections" class="review-sections"></div>
-        <div class="write-actions">
-          <button type="submit" class="search-submit">검토 완료 및 공개</button>
-          <button type="button" id="review-reject" class="button-muted">제외</button>
+    <section id="review-detail" class="detail" aria-label="사례 검토" hidden>
+      <nav aria-label="검토 탐색">
+        <button id="review-back" class="back-link review-back" type="button"><i class="chevron" aria-hidden="true"></i>검토 목록으로</button>
+      </nav>
+      <div id="review-preview"></div>
+      <section id="review-failed" class="detail-heading" hidden>
+        <h1>수집 결과</h1>
+        <p><a id="review-original" class="source-link" target="_blank" rel="noopener noreferrer">GitHub 원본 보기 ↗</a></p>
+      </section>
+      <div class="review-inbox">
+        <details id="review-evidence" class="story-section">
+          <summary>수집된 출처 확인</summary>
+          <ol id="review-sources" class="review-list"></ol>
+        </details>
+        <div id="review-retry-actions" class="write-actions" hidden>
+          <button id="review-retry" type="button" class="button-muted">저장된 원문으로 초안 다시 만들기</button>
         </div>
-      </form>
+        <details id="review-editor" class="story-section" hidden>
+          <summary>초안 수정 및 공개</summary>
+          <form id="review-form" class="write-form">
+            <label for="review-title">제목
+              <input id="review-title" name="title" required maxlength="100">
+            </label>
+            <label for="review-status">공개할 해결 상태
+              <select id="review-status" name="status" required>
+                <option value="">상태를 선택하세요</option>
+                <option value="verified">해결 완료</option>
+                <option value="unverified">검증 미확인</option>
+                <option value="open">미해결</option>
+              </select>
+            </label>
+            <div id="review-sections" class="review-sections"></div>
+            <div class="write-actions">
+              <button type="submit" class="search-submit">검토 완료 및 공개</button>
+              <button type="button" id="review-reject" class="button-muted">제외</button>
+            </div>
+          </form>
+        </details>
+      </div>
     </section>
   </main>
 </body>

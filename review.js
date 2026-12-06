@@ -3,6 +3,10 @@ const tokenInput = document.querySelector('#review-token');
 const inbox = document.querySelector('#review-inbox');
 const list = document.querySelector('#review-list');
 const detail = document.querySelector('#review-detail');
+const pageTitle = document.querySelector('#review-page-title');
+const preview = document.querySelector('#review-preview');
+const editor = document.querySelector('#review-editor');
+const back = document.querySelector('#review-back');
 const message = document.querySelector('#review-message');
 const form = document.querySelector('#review-form');
 const retry = document.querySelector('#review-retry');
@@ -17,6 +21,7 @@ const sectionNames = {
 const stateLabels = { collecting: '수집 중', pending: '검토 대기', failed: '수집 또는 초안 생성 실패' };
 let token;
 let selected;
+let activeRecord;
 
 async function request(id = '', body) {
   const path = id ? `/api/review?id=${encodeURIComponent(id)}` : '/api/review';
@@ -49,7 +54,6 @@ function showList(records) {
     row.textContent = '검토할 사례가 아직 없어요.';
     list.append(row);
   }
-  inbox.hidden = false;
 }
 
 function renderSources(sources) {
@@ -73,8 +77,9 @@ function renderSources(sources) {
 
 function renderDraft(item, sources) {
   sections.replaceChildren();
-  form.hidden = !item.draft || item.state !== 'pending';
-  if (form.hidden) return;
+  editor.open = false;
+  editor.hidden = !item.draft || item.state !== 'pending';
+  if (editor.hidden) return;
   form.elements.title.value = item.draft.title;
   form.elements.status.value = '';
   for (const [key, name] of Object.entries(sectionNames)) {
@@ -109,9 +114,44 @@ function renderDraft(item, sources) {
   }
 }
 
+function readDraftFields() {
+  const values = new FormData(form);
+  const content = Object.fromEntries(Object.keys(sectionNames).map(key => [
+    key, { text: values.get(key).trim(), refs: values.getAll(`ref-${key}`) },
+  ]));
+  return { title: values.get('title').trim(), status: values.get('status'), sections: content };
+}
+
+function renderPreview() {
+  if (!activeRecord?.draft || editor.hidden) {
+    preview.replaceChildren();
+    return;
+  }
+  const { title, status, sections: content } = readDraftFields();
+  const sources = new Map(activeRecord.evidence.sources.map(source => [source.id, source]));
+  const sourcesBySection = Object.fromEntries(Object.entries(content).map(([key, entry]) => [
+    key, entry.refs.map(ref => {
+      const source = sources.get(ref);
+      return [source.label, source.url];
+    }),
+  ]));
+  preview.innerHTML = caseDetailContent({
+    title, status, project: activeRecord.repo, sourcesBySection,
+    situation: content.situation.text, fix: content.change.text,
+    verification: content.verified.text, limit: content.remaining.text,
+    contextSources: [['원본 GitHub 기록', activeRecord.url]],
+  });
+}
+
+function showDetail(visible) {
+  detail.hidden = !visible;
+  inbox.hidden = visible;
+  pageTitle.hidden = visible;
+  detail.closest('main').classList.toggle('write-page', !visible);
+}
+
 async function openDraft(item) {
   selected = item.id;
-  detail.hidden = true;
   message.textContent = '초안을 불러오고 있어요.';
   try {
     const record = await request(item.id);
@@ -119,12 +159,16 @@ async function openDraft(item) {
     const sources = record.evidence?.sources || [];
     message.textContent = [item.error, ...(record.evidence?.warnings || [])].filter(Boolean).join(' · ');
     document.querySelector('#review-original').href = record.url;
-    document.querySelector('#review-detail-title').textContent = record.draft?.title || '수집 결과';
     renderSources(sources);
+    document.querySelector('#review-evidence').open = false;
     renderDraft(record, sources);
+    activeRecord = record;
+    renderPreview();
+    document.querySelector('#review-failed').hidden = !editor.hidden;
     retry.parentElement.hidden = record.state !== 'failed' || !sources.length;
-    detail.hidden = false;
-    detail.scrollIntoView({ block: 'start' });
+    showDetail(true);
+    (preview.querySelector('h1') || back).focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   } catch (error) {
     if (selected === item.id) message.textContent = error.message;
   }
@@ -138,6 +182,7 @@ login.addEventListener('submit', async event => {
     showList(await request());
     tokenInput.value = '';
     login.hidden = true;
+    showDetail(false);
     message.textContent = '';
   } catch (error) {
     token = '';
@@ -151,7 +196,7 @@ async function decide(body) {
   const id = selected;
   try {
     const result = await request(id, body);
-    if (selected === id) detail.hidden = true;
+    if (selected === id) showDetail(false);
     showList(await request());
     const label = {
       published: '사례를 공개했어요.', rejected: '검토 대기열에서 제외했어요.',
@@ -165,13 +210,18 @@ async function decide(body) {
   }
 }
 
+back.addEventListener('click', () => {
+  selected = null;
+  activeRecord = null;
+  message.textContent = '';
+  showDetail(false);
+  list.querySelector('button')?.focus();
+});
+
+form.addEventListener('input', renderPreview);
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const values = new FormData(form);
-  const content = Object.fromEntries(Object.keys(sectionNames).map(key => [
-    key, { text: values.get(key), refs: values.getAll(`ref-${key}`) },
-  ]));
-  decide({ decision: 'publish', title: values.get('title'), status: values.get('status'), sections: content });
+  decide({ decision: 'publish', ...readDraftFields() });
 });
 
 document.querySelector('#review-reject').addEventListener('click', () => decide({ decision: 'reject' }));
