@@ -56,3 +56,16 @@ class OpenAIDraftsTests(unittest.TestCase):
                 patch.object(openai_drafts, "urlopen", side_effect=error):
             with self.assertRaisesRegex(DraftError, "크레딧 또는 사용 한도"):
                 openai_drafts.generate(EVIDENCE)
+
+    def test_exhausted_credits_are_distinguished_from_temporary_rate_limits(self):
+        for code, message in (
+            ("credit_balance_exhausted", "선불 크레딧 잔액"),
+            ("rate_limit_exceeded", "호출 빈도 제한"),
+        ):
+            with self.subTest(code=code):
+                response = BytesIO(json.dumps({"error": {"code": code}}).encode())
+                error = HTTPError(openai_drafts.ENDPOINT, 429, "Too Many Requests", {}, response)
+                with patch.dict("os.environ", {"OPENAI_API_KEY": "test-openai-key"}, clear=True), \
+                        patch.object(openai_drafts, "urlopen", side_effect=error):
+                    with self.assertRaisesRegex(DraftError, message):
+                        openai_drafts.generate(EVIDENCE)

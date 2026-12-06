@@ -10,6 +10,15 @@ from draft_model import DRAFT_SCHEMA, INSTRUCTIONS, DraftError, clean_draft
 
 MODEL = "gpt-4.1-mini"
 ENDPOINT = "https://api.openai.com/v1/chat/completions"
+LIMIT_MESSAGES = {
+    "insufficient_quota": "OpenAI API 프로젝트의 크레딧 또는 사용 한도를 확인해 주세요.",
+    "credit_balance_exhausted": "OpenAI API 계정의 선불 크레딧 잔액이 부족해요.",
+    "billing_hard_limit_reached": "OpenAI API 계정의 결제 한도에 도달했어요.",
+    "organization_spend_limit_exceeded": "OpenAI API 조직의 지출 한도에 도달했어요.",
+    "project_spend_limit_exceeded": "OpenAI API 프로젝트의 지출 한도에 도달했어요.",
+    "api_key_spend_limit_exceeded": "OpenAI API 키의 지출 한도에 도달했어요.",
+    "organization_usage_limit_exceeded": "OpenAI API 조직의 사용 한도에 도달했어요.",
+}
 
 
 def generate(evidence):
@@ -54,8 +63,10 @@ def generate(evidence):
             code = None
         if error.code in (401, 403):
             raise DraftError("OpenAI API 키와 프로젝트의 모델 사용 권한을 확인해 주세요.") from error
-        if code == "insufficient_quota":
-            raise DraftError("OpenAI API 프로젝트의 크레딧 또는 사용 한도를 확인해 주세요.") from error
+        if isinstance(code, str) and code in LIMIT_MESSAGES:
+            raise DraftError(LIMIT_MESSAGES[code]) from error
+        if error.code == 429:
+            raise DraftError("OpenAI API 호출 빈도 제한에 걸렸어요. 잠시 뒤 다시 시도해 주세요.") from error
         raise DraftError(f"OpenAI API 요청에 실패했어요 ({error.code}).") from error
     except (OSError, KeyError, IndexError, TypeError, ValueError) as error:
         raise DraftError("AI 초안을 생성하지 못했어요.") from error
