@@ -21,7 +21,9 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path in {"/api/community/cases", "/api/community/counts"}:
+        if path == "/api/community/public-cases":
+            self.send_json(200, [])
+        elif path in {"/api/community/cases", "/api/community/counts"}:
             if not self.local_request():
                 self.send_json(403, {"error": "로컬 시안에서 다시 시도해 주세요."})
                 return

@@ -11,9 +11,10 @@ const quickSearch = document.querySelector('#quick-search');
 const empty = document.querySelector('#empty');
 const baseTitle = document.title;
 let communityCases = [];
+let importedCases = [];
 
 function allCases() {
-  return [...cases, ...communityCases];
+  return [...importedCases, ...cases, ...communityCases];
 }
 
 function text(value) {
@@ -79,8 +80,8 @@ function caseMetadata(item) {
 
 function card(item, route) {
   const snippet = item.cardSummary || suggestedCardSummary(item.situation);
-  const note = item.status === 'open' && item.remaining
-    ? ['남은 문제', item.remaining]
+  const note = item.status === 'open' && (item.remaining || item.limit)
+    ? ['남은 문제', item.remaining || item.limit]
     : [item.community ? '작성자 확인' : '검증 근거', item.evidence];
   return `
     <article class="case-card">
@@ -103,7 +104,12 @@ function card(item, route) {
 }
 
 function sourceLink([label, url]) {
-  return `<a class="source-link" href="${url}" target="_blank" rel="noopener noreferrer">${label}<span class="outbound" aria-hidden="true">↗</span><span class="sr-only"> (새 탭)</span></a>`;
+  return `<a class="source-link" href="${text(url)}" target="_blank" rel="noopener noreferrer">${text(label)}<span class="outbound" aria-hidden="true">↗</span><span class="sr-only"> (새 탭)</span></a>`;
+}
+
+function sectionSources(sources) {
+  if (!sources?.length) return '';
+  return `<ul class="section-sources">${sources.map(source => `<li>${sourceLink(source)}</li>`).join('')}</ul>`;
 }
 
 function caseVerification(item) {
@@ -114,6 +120,10 @@ function caseVerification(item) {
       <span class="proof-origin">${origin}</span>
       <p class="personal-proof">${text(record)}</p>
       <p class="proof-note">개인 사례이며 공개 원문 링크가 제공되지 않았어요.</p>`;
+  }
+
+  if (item.sourcesBySection) {
+    return `<p>${text(item.verification)}</p>${sectionSources(item.sourcesBySection.verified)}`;
   }
 
   return `
@@ -146,9 +156,9 @@ function caseParticipation(item, route) {
 function renderDetail(item, route) {
   document.title = `${item.title} · 디버그로그`;
   const changeHeading = { verified: '어떻게 해결했나', unverified: '바꾼 것', open: '시도한 것' }[item.status];
-  const context = item.community ? '' : `<p>${text(item.problem)}</p>`;
+  const context = item.problem ? `<p>${text(item.problem)}</p>` : '';
   const aside = item.community ? '' : `<aside class="detail-aside">
-        <section class="next-check"><h2>내 프로젝트에서 먼저 확인할 것</h2><p>${text(item.next)}</p></section>
+        ${item.next ? `<section class="next-check"><h2>내 프로젝트에서 먼저 확인할 것</h2><p>${text(item.next)}</p></section>` : ''}
         <section class="sources"><h2>문제와 변경 원문</h2><ul>${item.contextSources.map(source => `<li>${sourceLink(source)}</li>`).join('')}</ul></section>
       </aside>`;
   detail.innerHTML = `
@@ -165,19 +175,20 @@ function renderDetail(item, route) {
         <h2>발생한 상황</h2>
         <p>${text(item.situation)}</p>
         ${context}
+        ${sectionSources(item.sourcesBySection?.situation)}
       </section>
       <div class="detail-outcome">
         <section class="story-section result-change">
           <h2>${changeHeading}</h2>
           <p>${text(item.fix)}</p>
-          ${item.fixSource ? sourceLink(item.fixSource) : ''}
+          ${item.fixSource ? sourceLink(item.fixSource) : sectionSources(item.sourcesBySection?.change)}
         </section>
         <section class="story-section story-evidence result-proof">
           <h2>어디까지 확인했나</h2>
           ${caseVerification(item)}
         </section>
       </div>
-      <section class="story-section story-limit"><h2>남은 문제</h2><p>${text(item.limit)}</p>${item.followUp ? sourceLink(item.followUp) : ''}</section>
+      <section class="story-section story-limit"><h2>남은 문제</h2><p>${text(item.limit)}</p>${item.followUp ? sourceLink(item.followUp) : sectionSources(item.sourcesBySection?.remaining)}</section>
       ${aside}
     </article>
     ${caseParticipation(item, route)}`;
@@ -262,14 +273,21 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 
 window.addEventListener('hashchange', render);
 
+async function loadCases(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error('cases unavailable');
+  return response.json();
+}
+
 async function refreshCases() {
   if (location.protocol !== 'file:') {
-    try {
-      const response = await fetch('/api/community/cases');
-      if (!response.ok) throw Error('community unavailable');
-      const saved = await response.json();
-      communityCases = saved.map(item => {
-        const source = cases.find(original => original.id === item.related);
+    const [published, personal] = await Promise.allSettled([
+      loadCases('/api/community/public-cases'), loadCases('/api/community/cases'),
+    ]);
+    if (published.status === 'fulfilled') importedCases = published.value;
+    if (personal.status === 'fulfilled') {
+      communityCases = personal.value.map(item => {
+        const source = [...cases, ...importedCases].find(original => original.id === item.related);
         return {
           ...item, community: true,
           topic: source?.topic || '개인 경험',
@@ -278,8 +296,6 @@ async function refreshCases() {
           limit: item.remaining || (item.status === 'open' ? '해결 방법을 찾는 중' : '작성자가 남은 범위를 적지 않음'),
         };
       });
-    } catch {
-      // The built-in cases can still be read on their own.
     }
   }
   render();

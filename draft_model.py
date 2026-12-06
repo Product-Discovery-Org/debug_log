@@ -60,6 +60,10 @@ def generate(evidence):
         except (OSError, subprocess.SubprocessError, ValueError) as exc:
             raise DraftError("AI 초안을 만들지 못했어요. Codex CLI 로그인 상태를 확인한 뒤 다시 시도해 주세요.") from exc
 
+    return clean_draft(draft, evidence)
+
+
+def clean_draft(draft, evidence):
     ids = {source["id"] for source in evidence["sources"]}
     try:
         cleaned = {"title": draft["title"].strip()}

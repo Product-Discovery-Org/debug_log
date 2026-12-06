@@ -1,9 +1,12 @@
 """Collect public GitHub evidence without interpreting it as instructions."""
 
 import json
+import os
 import re
 import subprocess
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 
 class CollectionError(Exception):
@@ -51,6 +54,23 @@ def api(path):
         raise CollectionError("GitHub에서 받은 응답을 읽을 수 없어요.") from exc
 
 
+def public_api(path):
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "debuglog-public-cases",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token := os.environ.get("CASEBOOK_GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        with urlopen(Request(f"https://api.github.com/{path}", headers=headers), timeout=7) as response:
+            return json.load(response)
+    except HTTPError as error:
+        raise GitHubError(error.code) from error
+    except (OSError, URLError, ValueError) as error:
+        raise CollectionError("GitHub에서 공개 자료를 읽지 못했어요.") from error
+
+
 def clip(text, limit):
     text = (text or "").strip()
     if len(text) <= limit:
@@ -71,9 +91,9 @@ def comment_rank(comment):
     return ((comment.get("user") or {}).get("type") != "Bot", len(set(signals)), len(text))
 
 
-def collect(url):
+def collect(url, request=api):
     repo, kind, number = github_target(url)
-    repository = api(f"repos/{repo}")
+    repository = request(f"repos/{repo}")
     if repository["private"]:
         raise ValueError("공개 GitHub 저장소의 URL만 사용할 수 있어요.")
 
@@ -87,7 +107,7 @@ def collect(url):
 
     def optional(path, label, default, missing_ok=False):
         try:
-            return api(path)
+            return request(path)
         except GitHubError as exc:
             if not (missing_ok and exc.status == 404):
                 warnings.append(f"{label} 조회 실패")
@@ -102,11 +122,11 @@ def collect(url):
     issue = None
     pull = None
     if kind == "pull":
-        pull = api(f"{root}/pulls/{number}")
+        pull = request(f"{root}/pulls/{number}")
     else:
-        issue = api(f"{root}/issues/{number}")
+        issue = request(f"{root}/issues/{number}")
         if issue.get("pull_request"):
-            pull = api(f"{root}/pulls/{number}")
+            pull = request(f"{root}/pulls/{number}")
             issue = None
             kind = "pull"
         else:

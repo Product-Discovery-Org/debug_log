@@ -177,9 +177,10 @@ publish.addEventListener('click', async () => {
 });
 
 async function initialize() {
-  if (!originCase && from?.startsWith('community-')) {
+  const endpoint = from?.startsWith('github-') ? 'public-cases' : from?.startsWith('community-') ? 'cases' : '';
+  if (!originCase && endpoint) {
     try {
-      const response = await fetch('/api/community/cases');
+      const response = await fetch(`/api/community/${endpoint}`);
       if (response.ok) originCase = (await response.json()).find(item => item.id === from);
     } catch {
       feedback.textContent = '연결된 사례를 불러오지 못했어요.';

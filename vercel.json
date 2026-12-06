@@ -1,10 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p public && cp index.html write.html app.js cases.js write.js styles.css public/",
+  "buildCommand": "mkdir -p public && cp index.html write.html review.html app.js cases.js write.js review.js styles.css public/",
   "outputDirectory": "public",
-  "regions": ["hnd1"],
+  "regions": [
+    "hnd1"
+  ],
   "rewrites": [
-    { "source": "/api/community/:action", "destination": "/api/community_endpoint?action=:action" }
+    {
+      "source": "/api/community/:action",
+      "destination": "/api/community_endpoint?action=:action"
+    }
+  ],
+  "functions": {
+    "api/crawl.py": {
+      "maxDuration": 180
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/crawl",
+      "schedule": "0 0 * * *"
+    }
   ]
 }
