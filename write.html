@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>내 사례 쓰기 · 디버그로그</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cases.js"></script>
+  <script defer src="write.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="index.html" aria-label="디버그로그 홈">
+        <span class="brand-level">[DEBUG]</span><span>로그</span>
+      </a>
+    </div>
+  </header>
+  <main class="shell write-page">
+    <a class="back-link" id="write-back" href="index.html"><i class="chevron" aria-hidden="true"></i>사례 목록으로</a>
+    <h1 id="write-heading">내 사례 쓰기</h1>
+    <p class="hero-intro" id="write-intro">무슨 일이 있었는지부터 적어보세요. 저장소 링크 없이도 기록할 수 있어요.</p>
+    <p class="write-context" id="write-context" hidden>이어 쓰는 사례 <a id="write-origin" href="index.html"></a></p>
+
+    <form class="write-form" id="case-form" hidden>
+      <label for="case-symptom">어떤 증상이 있었나요? <input id="case-symptom" name="title" maxlength="100" placeholder="예. 테스트를 안 돌렸는데 완료라고 했어요" required></label>
+      <label for="case-situation">무슨 일이 있었나요? <textarea id="case-situation" name="situation" maxlength="1200" rows="4" required placeholder="어떤 작업을 맡겼고 실제로 무슨 일이 일어났는지 적어주세요."></textarea></label>
+      <label class="write-status" for="case-status">현재 상태 <select id="case-status" name="status">
+        <option value="open">미해결</option><option value="unverified">검증 미확인</option><option value="verified">해결 완료</option>
+      </select></label>
+      <details class="write-extra" id="write-extra">
+        <summary>시도한 방법과 확인 결과</summary>
+        <div>
+          <label for="case-tool">도구 또는 환경 <small>선택</small> <input id="case-tool" name="tool" maxlength="80" placeholder="예. Codex CLI, 개인 프로젝트"></label>
+          <label for="case-change">무엇을 시도하거나 바꿨나요? <small id="change-label">선택</small><textarea id="case-change" name="change" maxlength="1200" rows="2" placeholder="시도한 방법이나 바꾼 부분을 적어주세요."></textarea></label>
+          <label for="case-evidence">어디까지 확인했나요? <small id="evidence-label">선택</small><textarea id="case-evidence" name="evidence" maxlength="1200" rows="2" placeholder="예. 같은 작업을 두 번 실행해 결과를 확인했어요."></textarea></label>
+          <label for="case-remaining">남은 문제 <small>선택</small><textarea id="case-remaining" name="remaining" maxlength="1200" rows="2" placeholder="아직 재현하거나 확인하지 못한 부분을 적어주세요."></textarea></label>
+        </div>
+      </details>
+      <div class="write-actions"><button type="submit" class="search-submit">미리보기</button><span>작성 중인 글은 이 브라우저에 저장돼요.</span></div>
+    </form>
+
+    <section id="case-preview" class="write-preview" hidden aria-labelledby="preview-title">
+      <div class="write-preview-heading">
+        <span class="badge badge-verified">개인 기록</span>
+        <h2 id="preview-title" tabindex="-1"></h2>
+        <p id="preview-info" class="metadata"></p>
+      </div>
+      <div class="write-card-summary">
+        <label for="preview-card-summary">목록에 보일 소개</label>
+        <textarea id="preview-card-summary" maxlength="100" rows="2" aria-describedby="preview-summary-hint"></textarea>
+        <p id="preview-summary-hint">상황의 첫 문장을 채워뒀어요. 원하는 소개로 바꿀 수 있어요.</p>
+      </div>
+      <div id="preview-story" class="case-story"></div>
+      <div class="write-publish-actions">
+        <p>공개한 글은 사례 목록과 검색 결과에 표시돼요.</p>
+        <div class="write-actions">
+          <button id="edit-case" class="button-muted" type="button">계속 수정하기</button>
+          <button id="publish-case" class="search-submit" type="button">사례 공개하기</button>
+        </div>
+      </div>
+    </section>
+    <p id="write-feedback" class="write-feedback" role="status"></p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>디버그로그</span><span>공개 자료에서 찾은 사례와 직접 겪은 사례를 함께 읽어요.</span></div></footer>
+</body>
+</html>

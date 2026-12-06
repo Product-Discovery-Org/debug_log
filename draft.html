@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>사례 초안 만들기 · 디버그로그</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="draft.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="index.html" aria-label="디버그로그 홈">
+        <span class="brand-level">[DEBUG]</span><span>로그</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="shell draft-page">
+    <section class="draft-entry" aria-labelledby="draft-page-title">
+      <h1 id="draft-page-title">사례 초안 만들기</h1>
+      <p class="hero-intro">공개 GitHub 이슈나 PR 주소를 넣으면, 수집한 원문을 바탕으로 출처가 붙은 한국어 초안을 만들어요.</p>
+      <form id="draft-form" class="draft-form">
+        <label for="github-url">GitHub URL</label>
+        <div class="search draft-input-row">
+          <input id="github-url" type="url" required maxlength="2048" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo/pull/123">
+          <button class="search-submit" id="run-draft" type="submit">초안 만들기</button>
+        </div>
+      </form>
+      <div class="draft-samples" aria-label="예시 주소">
+        <span>기존 사례로 시작</span>
+        <div class="quick-search" id="draft-samples">
+          <button type="button" data-url="https://github.com/Yeachan-Heo/oh-my-codex/pull/351">oh-my-codex #351</button>
+          <button type="button" data-url="https://github.com/code-yeongyu/oh-my-openagent/pull/5359">oh-my-openagent #5359</button>
+          <button type="button" data-url="https://github.com/first-fluke/oh-my-agent/pull/1104">oh-my-agent #1104</button>
+        </div>
+      </div>
+      <p id="draft-progress" class="draft-progress" role="status"></p>
+      <p id="draft-error" class="draft-error" role="alert" hidden></p>
+    </section>
+
+    <details class="community-metrics" id="community-metrics">
+      <summary>개인 사례 참여 현황</summary>
+      <dl class="community-metrics-grid">
+        <div><dt>기록 완성</dt><dd id="metric-completed">–</dd></div>
+        <div><dt>사례 공개</dt><dd id="metric-published">–</dd></div>
+      </dl>
+      <p id="metric-note">참여 브라우저와 사례 수를 함께 집계해요.</p>
+    </details>
+
+    <section class="draft-result" id="draft-result" hidden aria-labelledby="generated-title">
+      <div class="draft-result-heading">
+        <p class="eyebrow"><span aria-hidden="true"></span><span class="draft-kind" id="generated-kind">검토용 초안</span></p>
+        <h2 id="generated-title" tabindex="-1"></h2>
+        <p class="metadata" id="generated-project"></p>
+      </div>
+      <div class="draft-output-grid">
+        <article class="case-story" id="generated-sections" aria-label="생성된 초안"></article>
+        <aside class="sources draft-sources" aria-labelledby="source-title">
+          <h3 id="source-title">수집한 GitHub 근거</h3>
+          <p class="draft-source-counts" id="source-counts"></p>
+          <ul class="draft-warnings" id="draft-warnings" hidden></ul>
+          <div id="source-items"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><span>디버그로그</span><span>초안과 원문을 함께 확인할 수 있어요.</span></div>
+  </footer>
+</body>
+</html>
