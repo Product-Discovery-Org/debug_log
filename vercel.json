@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p public && cp index.html write.html review.html app.js case-view.js cases.js write.js review.js styles.css public/",
+  "buildCommand": "mkdir -p public && cp index.html write.html review.html app.js case-view.js cases.js write.js review.js styles.css favicon.ico public/",
   "outputDirectory": "public",
   "regions": [
     "hnd1"
