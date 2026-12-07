@@ -11,10 +11,10 @@ function caseSourceLabel(item) {
   return item.community ? '개인 사례' : '공개 사례';
 }
 
-function caseMetadata(item) {
+function caseMetadata(item, { compact = false } = {}) {
   const value = item.community ? item.tool : item.project;
-  const label = item.community ? '사용 환경' : '저장소';
-  return value ? `<p class="metadata">${label} ${text(value)}</p>` : '';
+  const label = item.community ? '사용 환경 ' : compact ? '' : '저장소 ';
+  return value ? `<p class="metadata">${label}${text(value)}</p>` : '';
 }
 
 function sourceLink([label, url]) {
