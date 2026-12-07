@@ -346,8 +346,8 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 /* Public discovery pages */
 .explore-page { background: var(--page); }
 .explore-page[data-area='launch'] {
-  --page: #F7F7F4;
-  --line: #DDE0E8;
+  --page: #EEF3FA;
+  --line: #D5E2F1;
   --text: #18223D;
   --muted: #535F76;
   --accent: #2345C9;
