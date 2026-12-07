@@ -21,7 +21,7 @@ const metricStates = {
 };
 
 function caseArea(item) { return item?.area || 'ai'; }
-function isPromotionSubmission(item) { return item.area === 'launch' && Boolean(item.serviceUrl); }
+function isPromotionSubmission(item) { return item.community && item.area === 'launch' && Boolean(item.serviceUrl); }
 function caseCategory(item) { return item.category || 'development'; }
 function caseCategoryLabel(item) { return areaCategories[caseArea(item)][caseCategory(item)]; }
 function metricValue(metric) {

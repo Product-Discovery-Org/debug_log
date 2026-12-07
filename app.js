@@ -490,10 +490,11 @@ async function refreshCases() {
     if (published.status === 'fulfilled') importedCases = published.value;
     if (personal.status === 'fulfilled') {
       communityCases = personal.value.map(item => {
-        if (isPromotionSubmission(item)) return { ...item, community: true };
+        const communityItem = { ...item, community: true };
+        if (isPromotionSubmission(communityItem)) return communityItem;
         const source = importedCases.find(original => original.id === item.related);
         return {
-          ...item, community: true,
+          ...communityItem,
           area: source?.area,
           category: source?.category,
           topic: source?.topic || '개인 경험',
