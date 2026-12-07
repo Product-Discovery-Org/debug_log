@@ -6,7 +6,7 @@ const statuses = {
 
 const areaCategories = {
   ai: { development: '개발', marketing: '마케팅', research: '조사·기획', 'sales-ops': '영업 운영', operations: '서비스 운영' },
-  launch: { team: '개발팀', solo: '1인 개발자' },
+  launch: { team: '팀', solo: '1인 제작자' },
 };
 
 const launchStages = { development: '개발', launch: '출시', promotion: '홍보' };
