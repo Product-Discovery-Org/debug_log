@@ -11,7 +11,6 @@ const sourceFilters = document.querySelector('#source-filters');
 const quickSearch = document.querySelector('#quick-search');
 const empty = document.querySelector('#empty');
 const launchTopics = document.querySelector('#launch-topics');
-const resultMetric = document.querySelector('#result-metric');
 const launchTopicsByKey = {
   first: item => /첫\s*(?:홍보|공개|소개|편|글)|출시\s*(?:알림|소식|직후)/u.test(
     [item.title, item.action, ...(item.timeline ?? []).map(step => step.title)].join(' '),
@@ -27,6 +26,12 @@ const resultSearchKinds = {
   설치: 'download', 다운로드: 'download', 가입: 'signup', 신청: 'signup',
   실사용: 'usage', 결제: 'sales', 판매: 'sales', 구매: 'sales',
 };
+const metricSearchPattern = new RegExp(
+  `^(?:앱\\s+|유료\\s+)?(${Object.keys(resultSearchKinds).join('|')})(?:가|이|는|은)?\\s*(0\\s*(?:건|명|회|개)|미공개|미확인|기록|결과)?$`,
+  'u',
+);
+const legacyTopics = { first: '첫 홍보', followup: '후속 홍보', conversion: '유입·전환 기록' };
+const legacyMetrics = { views: '조회', acquisition: '유입', download: '설치', signup: '가입', usage: '실사용', sales: '결제' };
 const areaCopy = {
   ai: {
     label: 'AI 에이전트',
@@ -42,17 +47,16 @@ const areaCopy = {
     category: '업무 전체',
   },
   launch: {
-    label: '출시·홍보',
-    headline: ['혼자 만든 제품,', '어떻게 알렸을까?'],
+    label: '홍보',
+    headline: ['혼자 만든 서비스,', '어떻게 알렸을까?'],
     eyebrow: '1인·소규모 팀 홍보 사례',
     resultsTitle: '홍보 사례 탐색',
-    image: 'images/launch-hero.jpg',
+    image: 'images/promotion-hero.jpg',
     intro: '첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.',
-    placeholder: '예. 첫 댓글, 가입 0건',
-    queryLabel: '홍보 방식 또는 프로젝트 검색',
+    placeholder: '예. 첫 사용자 모으기, 가입 0건',
+    queryLabel: '홍보 고민, 방식 또는 서비스 검색',
     quick: [],
     guide: '',
-    category: '팀 유형 전체',
   },
 };
 let communityCases = [];
@@ -72,31 +76,29 @@ function readRoute() {
   const area = currentCase ? caseArea(currentCase)
     : path === 'launch' || parameters.get('area') === 'launch' ? 'launch'
     : path === 'ai' || parameters.get('area') === 'ai' || id || legacyAISearch ? 'ai' : 'launch';
-  const topic = parameters.get('topic');
-  const metric = parameters.get('metric');
+  const oldTopic = parameters.get('topic');
+  const oldMetric = parameters.get('metric');
+  const oldQuery = area === 'launch' && (Object.hasOwn(legacyTopics, oldTopic) ? legacyTopics[oldTopic]
+    : Object.hasOwn(legacyMetrics, oldMetric) ? `${legacyMetrics[oldMetric]} 기록` : '');
   const category = parameters.get('category');
   const status = parameters.get('status');
   const source = parameters.get('source');
   return {
     id, currentCase, area,
-    query: (parameters.get('q') ?? '').slice(0, 160),
-    topic: area === 'launch' && Object.hasOwn(launchTopicsByKey, topic) ? topic : '',
-    metric: area === 'launch' && [...resultMetric.options].some(option => option.value === metric) ? metric : '',
-    category: Object.hasOwn(areaCategories[area], category) ? category : '',
+    query: (parameters.get('q') ?? (oldQuery || '')).slice(0, 160),
+    category: area === 'ai' && Object.hasOwn(areaCategories[area], category) ? category : '',
     status: area === 'ai' && Object.hasOwn(statuses, status) ? status : '',
     source: source === 'personal' || source === 'github' ? source : '',
   };
 }
 
-function routeFor({ id = '', area = 'launch', query = '', status = '', source = '', category = '', topic = '', metric = '' }) {
+function routeFor({ id = '', area = 'launch', query = '', status = '', source = '', category = '' }) {
   const parameters = new URLSearchParams();
   if (id && area === 'launch') parameters.set('area', area);
   if (query) parameters.set('q', query);
   if (status) parameters.set('status', status);
   if (source) parameters.set('source', source);
   if (category) parameters.set('category', category);
-  if (topic) parameters.set('topic', topic);
-  if (metric) parameters.set('metric', metric);
   const suffix = parameters.size ? `?${parameters}` : '';
   return `#${id ? `case/${encodeURIComponent(id)}` : area}${suffix}`;
 }
@@ -109,26 +111,20 @@ function hasObservedValue(metric) {
   return metric.state === 'reported' || metric.state === 'zero';
 }
 
-function matchesQuery(item, query) {
-  const phrase = searchable(query);
-  if (!phrase) return true;
-  const measured = caseArea(item) === 'launch'
-    && phrase.match(/^(조회수?|노출|유입|방문|설치|다운로드|가입|신청|실사용|결제|판매|구매)(?:가|이)?\s*(0\s*(?:건|명|회|개)|미공개|미확인)$/u);
-  if (measured) {
-    const state = measured[2].startsWith('0') ? 'zero' : measured[2] === '미공개' ? 'undisclosed' : 'unverified';
-    return item.metrics?.some(metric => metric.kind === resultSearchKinds[measured[1]] && metric.state === state);
-  }
-
-  const words = searchable([item.title, item.topic, item.project, item.tool, item.keywords, item.cardSummary,
+function caseSearchText(item) {
+  return [item.title, item.topic, item.project, item.tool, item.keywords, item.cardSummary,
     caseCategoryLabel(item), item.action, item.result, item.period, item.scope,
+    item.source?.[0], ...(item.references ?? []).map(([label]) => label),
     ...(item.timeline ?? []).flatMap(step => [
       launchStages[step.stage], step.title, step.detail, ...step.sources.map(([label]) => label),
     ]),
     ...((item.metrics ?? []).map(metric => `${metricKinds[metric.kind]} ${metric.label} ${metricValue(metric)}`)),
-  ].filter(Boolean).join(' '));
+  ].filter(Boolean).join(' ');
+}
+
+function matchesWords(words, phrase, filler) {
   if (words.includes(phrase) || words.replaceAll(' ', '').includes(phrase.replaceAll(' ', ''))) return true;
 
-  const filler = new Set(['안', '오류', '문제', '했는데', '했어요', '해요', '계속', '자꾸']);
   const terms = phrase.split(' ').filter(word => !filler.has(word));
   const caseWords = words.split(' ');
   return terms.length > 0 && terms.every(term => {
@@ -137,8 +133,69 @@ function matchesQuery(item, query) {
   });
 }
 
-function card(item, route) {
-  if (item.metrics) return route.area === 'launch' ? launchCard(item, route) : evidenceCard(item, route);
+const aiSearchFiller = new Set(['안', '오류', '문제', '했는데', '했어요', '해요', '계속', '자꾸']);
+const promotionSearchFiller = new Set(['홍보', '마케팅', '방법', '사례', '어떻게', '했나요', '싶어요']);
+
+function promotionText(value) {
+  return searchable(value)
+    .replace(/(?:스레드|쓰레드|threads)/gu, ' threads ')
+    .replace(/(?:인스타그램|인스타|instagram)/gu, ' instagram ')
+    .replace(/(?:설치|다운로드)/gu, ' 설치 ')
+    .replace(/(?:답글|댓글)/gu, ' 댓글 ')
+    .replace(/\s+/gu, ' ').trim();
+}
+
+function parsePromotionSearch(query) {
+  const phrase = searchable(query);
+  if (!phrase || /^(?:홍보|마케팅)(?:를)?(?: 어떻게.*| 방법| 사례)?$/u.test(phrase)) return {};
+
+  const metric = phrase.match(metricSearchPattern);
+  if (metric) {
+    const state = metric[2]?.startsWith('0') ? 'zero'
+      : metric[2] === '미공개' ? 'undisclosed' : metric[2] === '미확인' ? 'unverified' : '';
+    const label = /^(?:노출|방문|신청)$/u.test(metric[1]) ? metric[1] : '';
+    return { kind: resultSearchKinds[metric[1]], state, label };
+  }
+
+  if (/^(?:첫|초기)\s*(?:사용자|고객|유저)(?:를|을)?(?:\s*\d+\s*(?:명|건))?(?:\s*(?:모으|확보|모집|어떻게).*)?$/u.test(phrase)) {
+    return { topic: 'first', firstUser: true };
+  }
+  const firstConversion = phrase.match(/^첫\s*(설치|다운로드|가입|결제|판매|구매)(?:를|을)?(?:\s*(?:만들|모으|확보|유도|어떻게).*)?$/u);
+  if (firstConversion) return { kind: resultSearchKinds[firstConversion[1]] };
+  if (/^첫\s*(?:홍보|소개)(?: 방법| 사례)?$/u.test(phrase)) return { topic: 'first' };
+  if (/^(?:후속 홍보|후속 글)(?: 방법| 사례)?$/u.test(phrase)) return { topic: 'followup' };
+  if (/^(?:유입 전환|전환)(?: 기록| 사례)?$/u.test(phrase)) return { topic: 'conversion' };
+
+  if (/^(?:조회|노출).*(?:설치|다운로드)/u.test(phrase)) {
+    return { kind: 'download', preferViews: true };
+  }
+  return { phrase: promotionText(query) };
+}
+
+function metricMatches(metric, search) {
+  return metric.kind === search.kind && (!search.label || metric.label.includes(search.label))
+    && (search.state ? metric.state === search.state : hasObservedValue(metric));
+}
+
+function promotionScore(item, search) {
+  if (search.kind) {
+    if (!item.metrics?.some(metric => metricMatches(metric, search))) return 0;
+    return search.preferViews && item.metrics.some(metric => metric.kind === 'views' && hasObservedValue(metric)) ? 3 : 1;
+  }
+  if (search.topic) {
+    const fits = launchTopicsByKey[search.topic](item);
+    const userRecruitment = search.firstUser && /(?:첫|초기)\s*(?:사용자|고객|유저)|(?:사용자|고객|유저)\s*모집/u.test(caseSearchText(item));
+    return userRecruitment ? 3 : fits ? 1 : 0;
+  }
+  if (!search.phrase) return 1;
+  const words = promotionText(caseSearchText(item));
+  if (!matchesWords(words, search.phrase, promotionSearchFiller)) return 0;
+  if (promotionText(item.project ?? '').includes(search.phrase)) return 4;
+  return promotionText(item.title).includes(search.phrase) ? 3 : 1;
+}
+
+function card(item, route, promotionSearch) {
+  if (item.metrics) return promotionSearch ? launchCard(item, route, promotionSearch) : evidenceCard(item, route);
   const snippet = item.cardSummary || suggestedCardSummary(item.situation);
   const note = item.status === 'open' && (item.remaining || item.limit)
     ? ['남은 문제', item.remaining || item.limit]
@@ -182,8 +239,8 @@ function evidenceCard(item, route) {
     </article>`;
 }
 
-function launchCard(item, route) {
-  const lead = item.metrics.find(metric => metric.kind === route.metric && hasObservedValue(metric)) ?? item.metrics[0];
+function launchCard(item, route, search) {
+  const lead = item.metrics.find(metric => metricMatches(metric, search)) ?? item.metrics[0];
   const remaining = item.metrics.filter(metric => metric !== lead);
   const observedConversion = conversionKinds.flatMap(kind => remaining.filter(
     metric => metric.kind === kind && hasObservedValue(metric),
@@ -243,6 +300,7 @@ function renderDetail(item, route) {
 
 let previousCase;
 let previousArea;
+let previousHash;
 
 function renderArea(area) {
   if (previousArea === area) return;
@@ -260,7 +318,7 @@ function renderArea(area) {
   document.querySelector('#results-search').hidden = !isLaunch;
   document.querySelector(isLaunch ? '#results-search' : '#hero-search').prepend(form);
   launchTopics.hidden = !isLaunch;
-  document.querySelector('#result-control').hidden = !isLaunch;
+  document.querySelector('#category-control').hidden = isLaunch;
   sourceFilters.hidden = isLaunch;
   document.querySelector('.hero-intro').textContent = copy.intro;
   queryInput.placeholder = copy.placeholder;
@@ -276,9 +334,11 @@ function renderArea(area) {
     button.textContent = value;
     return button;
   }));
-  categorySelect.replaceChildren(new Option(copy.category, ''), ...Object.entries(areaCategories[area]).map(
-    ([key, label]) => new Option(label, key),
-  ));
+  if (!isLaunch) {
+    categorySelect.replaceChildren(new Option(copy.category, ''), ...Object.entries(areaCategories.ai).map(
+      ([key, label]) => new Option(label, key),
+    ));
+  }
   document.querySelectorAll('.explore-nav [data-area]').forEach(link => {
     if (link.dataset.area === area) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -300,12 +360,11 @@ function render() {
     window.scrollTo(0, 0);
   } else {
     document.title = `디버그로그 · ${areaCopy[route.area].label}`;
-    queryInput.value = route.query;
+    if (previousHash !== location.hash || changedArea) queryInput.value = route.query;
     statusSelect.value = route.status;
     categorySelect.value = route.category;
-    resultMetric.value = route.metric;
-    launchTopics.querySelectorAll('[data-topic]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.topic === route.topic));
+    launchTopics.querySelectorAll('[data-query]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.query === route.query));
     });
     quickSearch.querySelectorAll('[data-query]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.query === route.query));
@@ -314,23 +373,26 @@ function render() {
       button.setAttribute('aria-pressed', String(button.dataset.source === route.source));
     });
 
+    const phrase = searchable(route.query);
+    const promotionSearch = route.area === 'launch' ? parsePromotionSearch(route.query) : null;
     const matching = allCases().filter(item => {
       const source = item.community ? 'personal' : 'github';
       return !item.archived && caseArea(item) === route.area
         && (!route.category || route.category === caseCategory(item))
         && (!route.source || route.source === source)
-        && (!route.status || item.status === route.status)
-        && (!route.topic || launchTopicsByKey[route.topic](item))
-        && (!route.metric || item.metrics?.some(metric => metric.kind === route.metric && hasObservedValue(metric)))
-        && matchesQuery(item, route.query);
-    });
+        && (!route.status || item.status === route.status);
+    }).map(item => ({
+      item,
+      score: promotionSearch ? promotionScore(item, promotionSearch)
+        : Number(!phrase || matchesWords(searchable(caseSearchText(item)), phrase, aiSearchFiller)),
+    })).filter(result => result.score > 0).sort((a, b) => b.score - a.score);
     resultsTitle.textContent = route.query ? '검색 결과' : areaCopy[route.area].resultsTitle;
     document.querySelector('#result-count').textContent = dataState === 'loading' ? '불러오는 중' : `${matching.length}건`;
     const notice = document.querySelector('#case-load-message');
     notice.textContent = dataState === 'partial' ? '일부 사례를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'
       : route.id && dataState === 'ready' ? '이 사례를 찾을 수 없어요.' : '';
     notice.hidden = !notice.textContent;
-    list.innerHTML = matching.map(item => card(item, route)).join('');
+    list.innerHTML = matching.map(({ item }) => card(item, route, promotionSearch)).join('');
     list.hidden = matching.length === 0;
     empty.hidden = matching.length !== 0 || dataState !== 'ready';
 
@@ -344,12 +406,19 @@ function render() {
   }
 
   previousCase = route.currentCase?.id;
+  previousHash = location.hash;
+}
+
+function navigateTo(hash) {
+  if (location.hash === hash) return;
+  window.history.pushState(null, '', hash);
+  render();
 }
 
 function updateList(changes = {}) {
-  const { area, source, topic } = readRoute();
-  location.hash = routeFor({ area, query: queryInput.value.trim(), status: statusSelect.value,
-    source, topic, metric: resultMetric.value, category: categorySelect.value, ...changes });
+  const { area, source } = readRoute();
+  navigateTo(routeFor({ area, query: queryInput.value.trim(), status: statusSelect.value,
+    source, category: area === 'ai' ? categorySelect.value : '', ...changes }));
 }
 
 form.addEventListener('submit', event => {
@@ -369,11 +438,10 @@ sourceFilters.addEventListener('click', event => {
 
 statusSelect.addEventListener('change', () => updateList());
 categorySelect.addEventListener('change', () => updateList());
-resultMetric.addEventListener('change', () => updateList());
 
 launchTopics.addEventListener('click', event => {
-  const button = event.target.closest('[data-topic]');
-  if (button) updateList({ topic: button.dataset.topic });
+  const button = event.target.closest('[data-query]');
+  if (button) updateList({ query: button.dataset.query });
 });
 
 document.querySelector('#browse-launch').addEventListener('click', () => {
@@ -382,7 +450,7 @@ document.querySelector('#browse-launch').addEventListener('click', () => {
 });
 
 document.querySelector('#reset').addEventListener('click', () => {
-  location.hash = routeFor({ area: readRoute().area });
+  navigateTo(routeFor({ area: readRoute().area }));
   queryInput.focus();
 });
 

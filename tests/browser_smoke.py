@@ -121,9 +121,9 @@ def local_fixture():
 def explore(page, base):
     page.goto(base + "/")
     nav = page.get_by_role("navigation", name="탐색 영역")
-    expect(nav.get_by_role("link", name="출시·홍보")).to_have_attribute("aria-current", "page")
-    expect(page.get_by_role("heading", name=re.compile("혼자 만든 제품"))).to_be_visible()
-    expect(page.locator("#area-image")).to_have_attribute("src", "images/launch-hero.jpg")
+    expect(nav.get_by_role("link", name="홍보", exact=True)).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("heading", name=re.compile("혼자 만든 서비스"))).to_be_visible()
+    expect(page.locator("#area-image")).to_have_attribute("src", "images/promotion-hero.jpg")
     expect(page.locator("#area-image")).to_have_js_property("complete", True)
     assert page.locator("#area-image").evaluate("(image) => image.naturalWidth > 0")
     page.get_by_role("button", name="홍보 사례 보기").click()
@@ -147,7 +147,7 @@ def explore(page, base):
     page.get_by_role("link", name="사례 목록으로").click()
     expect(page.locator("#category")).to_have_value("marketing")
 
-    nav.get_by_role("link", name="출시·홍보").click()
+    nav.get_by_role("link", name="홍보", exact=True).click()
     expect(page).to_have_url(base + "/#launch")
     expect(page.locator("#result-count")).to_have_text(re.compile(r"^(?:[5-9]|\d{2,})건$"))
     expect(page.locator("#case-list").get_by_text("숏폼 5개", exact=False)).to_have_count(0)
@@ -160,15 +160,25 @@ def explore(page, base):
     expect(page.get_by_role("button", name="유입·전환 기록")).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#case-list .case-card").filter(has_text="VividLife")).to_have_count(0)
     page.get_by_role("button", name="전체", exact=True).click()
-    page.locator("#result-metric").select_option("download")
-    expect(memory).to_be_visible()
-    expect(page.locator("#case-list .case-card").filter(has_text="VividLife")).to_have_count(0)
-    page.locator("#result-metric").select_option("")
-    page.locator("#query").fill("설치 0건")
-    page.get_by_role("button", name="검색", exact=True).click()
-    expect(page.locator("#result-count")).to_have_text("0건")
+    expect(page.locator("#category")).to_be_hidden()
+    expect(page.locator("#results select:visible")).to_have_count(0)
+    for query, expected in (
+        ("첫 사용자 10명", "에브리노티"),
+        ("조회는 나오는데 설치가 안 돼요", "me:mory"),
+        ("첫 설치를 만들고 싶어요", "me:mory"),
+        ("스레드 첫 댓글", "me:mory"),
+        ("가입 0건", "me:mory"),
+    ):
+        page.locator("#query").fill(query)
+        page.get_by_role("button", name="검색", exact=True).click()
+        expect(page.locator("#case-list .case-source").get_by_text(expected, exact=True)).to_be_visible()
+    expect(memory.locator(".launch-card-results dl > div").first).to_contain_text("첫 30분 신규 가입")
+    for query in ("설치 0건", "방문 0건"):
+        page.locator("#query").fill(query)
+        page.get_by_role("button", name="검색", exact=True).click()
+        expect(page.locator("#result-count")).to_have_text("0건")
     page.get_by_role("button", name="전체 사례 보기").click()
-    page.locator("#category").select_option("solo")
+    expect(page.locator("#query")).to_have_value("")
     page.locator("#query").fill("아몬드 우유")
     page.get_by_role("button", name="검색", exact=True).click()
     expect(page.locator("#result-count")).to_have_text("1건")
@@ -186,11 +196,10 @@ def explore(page, base):
     page.reload()
     expect(page.get_by_role("heading", name=re.compile("앱을 한 번도 언급하지 않은"))).to_be_visible()
     page.get_by_role("link", name="검색 결과로").click()
-    expect(page.locator("#category")).to_have_value("solo")
     expect(page.locator("#query")).to_have_value("아몬드 우유")
     expect(page.locator("#case-list a").first).to_be_focused()
     page.goto(base + "/#case/swimie-threads")
-    expect(nav.get_by_role("link", name="출시·홍보")).to_have_attribute("aria-current", "page")
+    expect(nav.get_by_role("link", name="홍보", exact=True)).to_have_attribute("aria-current", "page")
     expect(page.get_by_role("link", name=re.compile("Swimie Instagram"))).to_have_attribute("href", re.compile("^https://www.instagram.com/"))
 
     page.goto(base + "/#case/verification-gate")
@@ -249,7 +258,7 @@ def manage_and_write(page, base):
     page.locator("#publish-case").click()
     expect(page).to_have_url(re.compile(r"/index.html#case/community-"))
     expect(page.get_by_role("heading", name="직접 쓴 출시 사례")).to_be_visible()
-    expect(page.get_by_role("navigation", name="탐색 영역").get_by_role("link", name="출시·홍보")).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("navigation", name="탐색 영역").get_by_role("link", name="홍보", exact=True)).to_have_attribute("aria-current", "page")
     page.goto(base + "/review.html")
     page.get_by_label("운영자 접근 키").fill(TOKEN)
     page.get_by_role("button", name="관리 목록 열기").click()
@@ -374,7 +383,7 @@ def smoke(base, local=False):
             assert page.request.get(base + "/api/crawl").status == 401
         page.set_viewport_size({"width": 360, "height": 800})
         page.goto(base + "/#launch")
-        expect(page.get_by_role("heading", name=re.compile("혼자 만든 제품"))).to_be_visible()
+        expect(page.get_by_role("heading", name=re.compile("혼자 만든 서비스"))).to_be_visible()
         page.get_by_role("link", name=re.compile("기능 영상 두 편")).click()
         expect(page.get_by_role("link", name=re.compile("디데이 기능 영상"))).to_have_attribute(
             "href", "https://www.threads.com/@everynoti.app/post/DgkE32FEgQ-",

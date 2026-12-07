@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="혼자 또는 작은 팀이 만든 제품을 어떻게 알렸는지, 실제 홍보 행동과 조회·설치·결과를 비교해 보세요.">
-  <title>디버그로그 · 출시·홍보</title>
+  <meta name="description" content="혼자 또는 작은 팀이 만든 서비스를 어떻게 알렸는지, 실제 홍보 행동과 조회·설치·결과를 비교해 보세요.">
+  <title>디버그로그 · 홍보</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="styles.css">
   <script defer src="cases.js"></script>
@@ -20,7 +20,7 @@
         <span class="brand-level">[DEBUG]</span><span>로그</span>
       </a>
       <nav class="explore-nav" aria-label="탐색 영역">
-        <a href="#launch" data-area="launch" aria-current="page">출시·홍보</a>
+        <a href="#launch" data-area="launch" aria-current="page">홍보</a>
         <a href="#ai" data-area="ai">AI 에이전트</a>
       </nav>
       <a class="header-action" href="write.html">내 사례 쓰기</a>
@@ -33,7 +33,7 @@
         <div class="shell hero-inner">
           <div class="hero-copy">
             <p class="eyebrow" id="area-label">1인·소규모 팀 홍보 사례</p>
-            <h1 id="area-title">혼자 만든 제품,<br><em>어떻게 알렸을까?</em></h1>
+            <h1 id="area-title">혼자 만든 서비스,<br><em>어떻게 알렸을까?</em></h1>
             <p class="hero-intro" id="area-intro">첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.</p>
             <button class="hero-action search-submit" id="browse-launch" type="button">홍보 사례 보기 <span aria-hidden="true">↓</span></button>
             <div id="hero-search" hidden>
@@ -41,7 +41,7 @@
             </div>
           </div>
           <div class="hero-media" aria-hidden="true">
-            <img id="area-image" src="images/launch-hero.jpg" width="1100" height="733" alt="">
+            <img id="area-image" src="images/promotion-hero.jpg" width="1500" height="500" alt="">
           </div>
         </div>
       </section>
@@ -54,9 +54,9 @@
           </div>
           <div id="results-search">
             <form id="search-form" class="search" role="search">
-              <label class="sr-only" for="query">홍보 방식 또는 프로젝트 검색</label>
+              <label class="sr-only" for="query">홍보 고민, 방식 또는 서비스 검색</label>
               <span class="search-icon" aria-hidden="true"></span>
-              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 첫 댓글, 가입 0건">
+              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 첫 사용자 모으기, 가입 0건">
               <button type="submit" class="search-submit">검색</button>
             </form>
           </div>
@@ -67,29 +67,17 @@
             <button type="button" data-source="personal" aria-pressed="false">개인 사례</button>
             <button type="button" data-source="github" aria-pressed="false">공개 사례</button>
           </div>
-          <div class="launch-topics" id="launch-topics" role="group" aria-label="홍보 상황">
-            <button type="button" data-topic="" aria-pressed="true">전체</button>
-            <button type="button" data-topic="first" aria-pressed="false">첫 홍보</button>
-            <button type="button" data-topic="followup" aria-pressed="false">후속 홍보</button>
-            <button type="button" data-topic="conversion" aria-pressed="false">유입·전환 기록</button>
+          <div class="launch-topics" id="launch-topics" role="group" aria-label="홍보 검색 예시">
+            <button type="button" data-query="" aria-pressed="true">전체</button>
+            <button type="button" data-query="첫 홍보" aria-pressed="false">첫 홍보</button>
+            <button type="button" data-query="후속 홍보" aria-pressed="false">후속 홍보</button>
+            <button type="button" data-query="유입·전환 기록" aria-pressed="false">유입·전환 기록</button>
           </div>
           <div class="result-controls">
             <span id="result-count" class="count" role="status"></span>
-            <div class="select-wrap">
+            <div class="select-wrap" id="category-control" hidden>
               <label class="sr-only" for="category">사례 분류</label>
               <select id="category"></select>
-            </div>
-            <div class="select-wrap" id="result-control">
-              <label class="sr-only" for="result-metric">결과 지표</label>
-              <select id="result-metric">
-                <option value="">결과 지표 전체</option>
-                <option value="views">조회 기록</option>
-                <option value="acquisition">유입·신규 기록</option>
-                <option value="download">설치·다운로드 기록</option>
-                <option value="signup">가입 기록</option>
-                <option value="usage">실사용 기록</option>
-                <option value="sales">판매·결제 기록</option>
-              </select>
             </div>
             <div class="select-wrap" id="status-control">
               <label class="sr-only" for="status">검증 상태 필터</label>
