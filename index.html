@@ -48,19 +48,21 @@
       </section>
 
       <section class="shell results" id="results" aria-labelledby="results-title">
-        <div class="explore-results-heading">
-          <div>
-            <h2 id="results-title" tabindex="-1">홍보 사례 탐색</h2>
-            <p id="results-guide" class="results-guide"></p>
-          </div>
-          <div id="results-search">
+        <div class="promotion-search-panel" id="results-search">
+          <h2 id="promotion-search-title" tabindex="-1">홍보에서 어디가 막혔나요?</h2>
+          <div class="promotion-search-controls">
             <form id="search-form" class="search" role="search">
               <label class="sr-only" for="query">홍보 고민, 방식 또는 서비스 검색</label>
               <span class="search-icon" aria-hidden="true"></span>
-              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 스레드에 글을 올렸는데 댓글이 없어요">
+              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 글을 올렸는데 댓글이 없어요">
+              <button id="clear-query" class="clear-query" type="button" aria-label="검색어 지우기" hidden><span aria-hidden="true">×</span></button>
               <button type="submit" class="search-submit">검색</button>
             </form>
           </div>
+        </div>
+        <div class="explore-results-heading">
+          <h2 id="results-title" tabindex="-1">홍보 사례 탐색</h2>
+          <p id="results-guide" class="results-guide"></p>
         </div>
         <div class="result-bar">
           <div class="source-filters" id="source-filters" role="group" aria-label="사례 출처">

@@ -127,7 +127,7 @@ def explore(page, base):
     expect(page.locator("#area-image")).to_have_js_property("complete", True)
     assert page.locator("#area-image").evaluate("(image) => image.naturalWidth > 0")
     page.get_by_role("button", name="홍보 사례 보기").click()
-    expect(page.locator("#results-title")).to_be_focused()
+    expect(page.locator("#promotion-search-title")).to_be_focused()
     nav.get_by_role("link", name="AI 에이전트").click()
     expect(page).to_have_url(base + "/#ai")
     expect(nav.get_by_role("link", name="AI 에이전트")).to_have_attribute("aria-current", "page")
@@ -156,6 +156,7 @@ def explore(page, base):
     comment_prompt = prompts.get_by_role("button", name="댓글이 안 달려요", exact=True)
     comment_prompt.click()
     expect(page.locator("#query")).to_have_value("댓글이 안 달려요")
+    expect(page.get_by_role("heading", name="추천 사례", exact=True)).to_be_visible()
     expect(comment_prompt).to_have_attribute("aria-pressed", "true")
     first_result = page.locator("#case-list .launch-card").first
     expect(first_result.locator(".case-source")).to_have_text("영업손자병법")
@@ -173,8 +174,10 @@ def explore(page, base):
         expect(first_result.locator(".case-source")).to_have_text(project)
         expect(first_result.locator(".launch-match-reason")).to_contain_text(reason)
     expect(page.locator("#case-list .launch-card")).to_have_count(1)
-    page.locator("#query").fill("")
-    page.get_by_role("button", name="검색", exact=True).click()
+    page.get_by_role("button", name="검색어 지우기").click()
+    expect(page.locator("#query")).to_be_focused()
+    expect(page.locator("#query")).to_have_value("")
+    expect(comment_prompt).to_have_attribute("aria-pressed", "false")
     expect(page.locator(".launch-match-reason")).to_have_count(0)
     memory = page.locator("#case-list .case-card").filter(has_text="me:mory")
     expect(memory.get_by_text("실제로 한 일", exact=True)).to_be_visible()
@@ -217,6 +220,15 @@ def explore(page, base):
     expect(page.locator(".promotion-timeline a").first).to_have_attribute("href", "https://yjcoding.tistory.com/79")
     expect(page.get_by_role("heading", name="내 홍보에 적용한다면")).to_be_visible()
     expect(page.locator("#detail").get_by_text("0건", exact=True)).to_have_count(2)
+    jumps = page.get_by_role("navigation", name="홍보 사례 바로가기")
+    for label, heading in (
+        ("결과", "관측한 결과"),
+        ("원문", "원문"),
+        ("홍보 과정", "어떤 글을 어떤 순서로 올렸나"),
+    ):
+        jumps.get_by_role("button", name=label, exact=True).click()
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_focused()
+    expect(page).to_have_url(re.compile(r"#case/memory-threads"))
     page.reload()
     expect(page.get_by_role("heading", name=re.compile("앱을 한 번도 언급하지 않은"))).to_be_visible()
     page.get_by_role("link", name="검색 결과로").click()

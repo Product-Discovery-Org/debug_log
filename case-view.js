@@ -96,18 +96,26 @@ function caseDetailContent(item) {
     </article>`;
 }
 
+const promotionDetailJumps = `
+  <nav class="detail-jumps" aria-label="홍보 사례 바로가기">
+    <button type="button" data-detail-jump="action">홍보 과정</button>
+    <button type="button" data-detail-jump="result">결과</button>
+    <button type="button" data-detail-jump="source">원문</button>
+  </nav>`;
+
 function promotionSubmissionDetail(item) {
   return `
     <div class="detail-heading">
       <div class="detail-kicker">${launchOrigin(item)}<span class="case-source">${text(item.project)}</span></div>
       <h1 id="case-title" tabindex="-1">${text(item.title)}</h1>
     </div>
+    ${promotionDetailJumps}
     <article class="case-story" aria-label="사례 내용">
       <div class="detail-outcome">
-        <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
-        <section class="story-section story-evidence result-proof"><h2>작성자가 남긴 결과</h2><p>${text(item.result)}</p></section>
+        <section class="story-section result-change" data-detail-section="action"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
+        <section class="story-section story-evidence result-proof" data-detail-section="result"><h2>작성자가 남긴 결과</h2><p>${text(item.result)}</p></section>
       </div>
-      <section class="sources">
+      <section class="sources" data-detail-section="source">
         <h2>홍보 원문과 서비스</h2>
         <ul class="section-sources">
           <li>${sourceLink(item.source, true)}</li>
@@ -125,9 +133,9 @@ function measurementContext(item, missing) {
 }
 
 function explorationDetail(item) {
-  const outcome = `<section class="story-section story-evidence result-proof"><h2>관측한 결과</h2><p>${text(item.result)}</p></section>`;
+  const outcome = `<section class="story-section story-evidence result-proof" data-detail-section="result"><h2>관측한 결과</h2><p>${text(item.result)}</p></section>`;
   const sequence = item.timeline ? `
-    <section class="story-section">
+    <section class="story-section" data-detail-section="action">
       <h2>${item.timeline.some(step => step.stage) ? '개발·출시·홍보 과정' : '어떤 글을 어떤 순서로 올렸나'}</h2>
       <ol class="promotion-timeline">
         ${item.timeline.map(step => `
@@ -143,7 +151,7 @@ function explorationDetail(item) {
     ${item.takeaway ? `<section class="story-section"><h2>내 홍보에 적용한다면</h2><p>${text(item.takeaway)}</p></section>` : ''}
     ${outcome}` : `
     <div class="detail-outcome">
-      <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
+      <section class="story-section result-change" data-detail-section="action"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
       ${outcome}
     </div>`;
   return `
@@ -151,6 +159,7 @@ function explorationDetail(item) {
       <div class="detail-kicker">${item.area === 'launch' ? launchOrigin(item) : ''}<span class="category-tag">${text(caseCategoryLabel(item))}</span><span class="case-source">${text(item.project)}</span></div>
       <h1 id="case-title" tabindex="-1">${text(item.title)}</h1>
     </div>
+    ${item.area === 'launch' ? promotionDetailJumps : ''}
     <article class="case-story" aria-label="사례 내용">
       <section class="story-section case-context"><h2>어떤 상황이었나</h2><p>${text(item.situation)}</p></section>
       ${sequence}
@@ -163,6 +172,6 @@ function explorationDetail(item) {
         ${measurementContext(item)}
       </section>
       <section class="story-section story-limit"><h2>어디까지 확인했나</h2><p>${text(item.scope)}</p></section>
-      <section class="sources"><h2>원문</h2>${sourceLink(item.source)}${sectionSources(item.references)}</section>
+      <section class="sources" data-detail-section="source"><h2>원문</h2>${sourceLink(item.source)}${sectionSources(item.references)}</section>
     </article>`;
 }

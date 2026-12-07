@@ -5,6 +5,7 @@ const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const form = document.querySelector('#search-form');
 const queryInput = document.querySelector('#query');
+const clearQuery = document.querySelector('#clear-query');
 const statusSelect = document.querySelector('#status');
 const categorySelect = document.querySelector('#category');
 const sourceFilters = document.querySelector('#source-filters');
@@ -52,7 +53,7 @@ const areaCopy = {
     resultsTitle: '홍보 사례 탐색',
     image: 'images/promotion-hero.jpg',
     intro: '첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.',
-    placeholder: '예. 스레드에 글을 올렸는데 댓글이 없어요',
+    placeholder: '예. 글을 올렸는데 댓글이 없어요',
     queryLabel: '홍보 고민, 방식 또는 서비스 검색',
     quick: ['첫 홍보 글이 막혀요', '댓글이 안 달려요', '팔로워가 적어요', '조회는 나오는데 설치가 안 돼요'],
     guide: '',
@@ -311,6 +312,16 @@ function renderDetail(item, route) {
 let previousCase;
 let previousArea;
 let previousHash;
+let previousDataState;
+
+function syncClearQuery() {
+  clearQuery.hidden = document.body.dataset.area !== 'launch' || !queryInput.value;
+}
+
+function scrollToSection(section) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  section.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+}
 
 function renderArea(area) {
   if (previousArea === area) return;
@@ -326,7 +337,7 @@ function renderArea(area) {
   document.querySelector('#browse-launch').hidden = !isLaunch;
   document.querySelector('#hero-search').hidden = isLaunch;
   document.querySelector('#results-search').hidden = !isLaunch;
-  document.querySelector(isLaunch ? '#results-search' : '#hero-search').prepend(form, quickSearch);
+  document.querySelector(isLaunch ? '.promotion-search-controls' : '#hero-search').append(form, quickSearch);
   document.querySelector('#category-control').hidden = isLaunch;
   const writeAction = document.querySelector('#write-action');
   writeAction.textContent = isLaunch ? '내 홍보 사례 올리기' : '내 사례 쓰기';
@@ -374,6 +385,7 @@ function render() {
   } else {
     document.title = `디버그로그 · ${areaCopy[route.area].label}`;
     if (previousHash !== location.hash || changedArea) queryInput.value = route.query;
+    syncClearQuery();
     statusSelect.value = route.status;
     categorySelect.value = route.category;
     quickSearch.querySelectorAll('[data-query]').forEach(button => {
@@ -396,12 +408,15 @@ function render() {
       ...(promotionSearch ? promotionMatch(item, promotionSearch)
         : { score: Number(!phrase || matchesWords(searchable(caseSearchText(item)), phrase, aiSearchFiller)) }),
     })).filter(result => result.score > 0).sort((a, b) => b.score - a.score);
-    resultsTitle.textContent = route.query ? '검색 결과' : areaCopy[route.area].resultsTitle;
+    resultsTitle.textContent = promotionSearch?.situation ? '추천 사례'
+      : route.query ? '검색 결과' : areaCopy[route.area].resultsTitle;
     document.querySelector('#result-count').textContent = dataState === 'loading' ? '불러오는 중' : `${matching.length}건`;
     const notice = document.querySelector('#case-load-message');
     notice.textContent = dataState === 'partial' ? '일부 사례를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'
       : route.id && dataState === 'ready' ? '이 사례를 찾을 수 없어요.' : '';
     notice.hidden = !notice.textContent;
+    list.classList.toggle('results-updated', route.area === 'launch' && !previousCase
+      && (previousHash !== location.hash || previousDataState !== dataState));
     list.innerHTML = matching.map(({ item, reason }) => card(item, route, promotionSearch, reason)).join('');
     list.hidden = matching.length === 0;
     empty.hidden = matching.length !== 0 || dataState !== 'ready';
@@ -417,6 +432,7 @@ function render() {
 
   previousCase = route.currentCase?.id;
   previousHash = location.hash;
+  previousDataState = dataState;
 }
 
 function navigateTo(hash) {
@@ -436,6 +452,14 @@ form.addEventListener('submit', event => {
   updateList();
 });
 
+queryInput.addEventListener('input', syncClearQuery);
+clearQuery.addEventListener('click', () => {
+  queryInput.value = '';
+  updateList();
+  syncClearQuery();
+  queryInput.focus();
+});
+
 quickSearch.addEventListener('click', event => {
   const button = event.target.closest('[data-query]');
   if (button) updateList({ query: button.dataset.query });
@@ -450,8 +474,18 @@ statusSelect.addEventListener('change', () => updateList());
 categorySelect.addEventListener('change', () => updateList());
 
 document.querySelector('#browse-launch').addEventListener('click', () => {
-  resultsTitle.focus({ preventScroll: true });
-  results.scrollIntoView({ block: 'start' });
+  document.querySelector('#promotion-search-title').focus({ preventScroll: true });
+  scrollToSection(results);
+});
+
+detail.addEventListener('click', event => {
+  const button = event.target.closest('[data-detail-jump]');
+  if (!button) return;
+  const section = detail.querySelector(`[data-detail-section="${button.dataset.detailJump}"]`);
+  const heading = section.querySelector('h2');
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  scrollToSection(section);
 });
 
 document.querySelector('#reset').addEventListener('click', () => {
