@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 from api import community_endpoint, crawl, review
 import external_cases
 import github_cases
+import launch_recaps
 import production_store
 import threads_search
 from test_external_cases import rss, URL
@@ -90,8 +91,22 @@ def local_fixture():
                 lambda *_: [{"permalink": "https://www.threads.com/@tiny.maker/post/test"}],
                 now=datetime(2026, 12, 7, 9, tzinfo=external_cases.SEOUL),
             )
+        def collect_recaps():
+            accounts = {url: project.account for project in launch_recaps.PROJECTS for _, url in project.articles}
+
+            def fixture_recap(url):
+                return (
+                    f'<a href="https://threads.net/@{accounts[url]}/post/First">첫 소개</a>'
+                    f'<a href="https://threads.net/@{accounts[url]}/post/Later">후속 글</a>'
+                )
+
+            return launch_recaps.run_daily(
+                fixture_recap, now=datetime(2026, 12, 7, 9, tzinfo=external_cases.SEOUL),
+            )
+
         for module in (crawl, review):
             cleanup.enter_context(patch.object(module, "run_threads", collect_threads))
+            cleanup.enter_context(patch.object(module, "run_recaps", collect_recaps))
         server = cleanup.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), partial(Fixture, directory=ROOT)))
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -168,6 +183,7 @@ def manage_and_write(page, base):
     assert response.json()["external"]["queued"] == 1
     assert response.json()["collected"] == 0
     assert response.json()["threads"]["status"] == "not_configured"
+    assert response.json()["recaps"] == {"status": "ok", "queued": 2, "posts": 4}
     retry = page.request.get(base + "/api/crawl", headers={"Authorization": f"Bearer {TOKEN}"}).json()
     assert retry["external"]["alreadyRun"] and retry["alreadyRun"]
     assert not any(item["title"] == "검토 대기 출시 기록" for item in page.request.get(base + "/api/community/public-cases").json())
@@ -284,6 +300,25 @@ def threads_candidates(page, base):
     )
 
 
+def recap_candidates(page, base):
+    page.goto(base + "/review.html")
+    page.get_by_label("운영자 접근 키").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    page.get_by_role("button", name="출시 수기에서 원문 모으기").click()
+    expect(page.get_by_text("오늘은 이미 출시 수기를 확인했어요.")).to_be_visible()
+    page.get_by_role("button", name="나가는돈", exact=True).click()
+    expect(page.locator("#recap-evidence a")).to_have_count(4)
+    expect(page.locator("#candidate-steps [data-step=url]").first).to_have_value(
+        "https://www.threads.com/@hiio420.official/post/First",
+    )
+    expect(page.locator("#candidate-steps [data-step=date]").first).to_have_value("")
+    page.get_by_role("button", name="VividLife", exact=True).click()
+    expect(page.get_by_text("팔로워는 98명이었어요.", exact=False)).to_be_visible()
+    expect(page.get_by_role("button", name="검토 완료 및 공개")).to_be_hidden()
+    page.get_by_role("button", name="기존 프로젝트 열기").click()
+    expect(page.get_by_role("heading", name="이 프로젝트에 원문 추가")).to_be_visible()
+
+
 def smoke(base, local=False):
     with sync_playwright() as p:
         chromium = shutil.which("chromium")
@@ -296,6 +331,7 @@ def smoke(base, local=False):
             manage_and_write(page, base)
             projects_from_links(page, base)
             threads_candidates(page, base)
+            recap_candidates(page, base)
         else:
             assert page.request.get(base + "/api/review?action=pending").status == 401
             assert page.request.get(base + "/api/crawl").status == 401

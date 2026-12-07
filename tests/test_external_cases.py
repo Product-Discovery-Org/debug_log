@@ -15,6 +15,7 @@ from case_moderation import add_launch_source, public_cases, remove_case
 from exploration import SEEDS, reviewed_fields
 import external_cases as external
 import github_cases
+import launch_recaps
 import launch_timeline
 import production_store
 import threads_search
@@ -238,6 +239,57 @@ class ExternalCasesTests(unittest.TestCase):
         self.assertEqual((url, title), ("https://fadongkwon.com/ko/posts/launch-log", "Launch log"))
         self.assertEqual(list(external.feed_items(blog, rss(("일상", f"https://{blog.host}/entry/daily")))), [])
         self.assertEqual(len(list(external.feed_items(blog, rss(("앱 출시", f"https://{blog.host}/entry/launch"))))), 1)
+
+    def test_launch_recaps_group_blog_links_without_reopening_reviewed_cases(self):
+        first, existing = launch_recaps.PROJECTS
+        pages = {
+            first.articles[0][1]: (
+                '<a href="https://threads.net/@hiio420.official/post/First?q=1">첫 <b>소개</b></a>'
+                '<a href="https://www.threads.com/@hiio420.official">프로필</a>'
+                '<a href="https://www.threads.com/@another/post/Foreign">다른 작성자</a>'
+                '<a href="https://blog.threads.com/@hiio420.official/post/WrongHost">다른 호스트</a>'
+            ),
+            first.articles[1][1]: (
+                '<a href="https://www.threads.com/@HIIO420.official/post/First">중복</a>'
+                '<blockquote data-text-post-permalink="https://www.threads.com/@hiio420.official/post/Later"/>'
+            ),
+            existing.articles[0][1]: (
+                '<a href="https://threads.com/@berich.korea/post/Card">첫 카드</a>'
+                '<a href="https://threads.com/@berich.korea/post/Video">후속 영상</a>'
+            ),
+        }
+        result = launch_recaps.run_daily(pages.__getitem__, NOW)
+        self.assertEqual(result, {"status": "ok", "queued": 2, "posts": 4})
+        self.assertEqual(launch_recaps.run_daily(pages.__getitem__, NOW)["status"], "already_run")
+        candidates = {item["title"]: item for item in external.pending_cases()}
+        new = candidates[first.title]
+        self.assertEqual(new["recap"]["posts"], [
+            ["첫 소개", "https://www.threads.com/@hiio420.official/post/First"],
+            ["Threads 원문", "https://www.threads.com/@hiio420.official/post/Later"],
+        ])
+        self.assertEqual(candidates[existing.title]["recap"]["existingCase"], "vividlife-threads")
+        self.assertFalse(any(item["id"] in {record["id"] for record in candidates.values()} for item in public_cases()))
+        with self.assertRaisesRegex(ValueError, "기존 사례"):
+            external.review_candidate(candidates[existing.title]["id"], "publish", STORY)
+        with self.assertRaisesRegex(ValueError, "과정"):
+            external.review_candidate(new["id"], "publish", STORY)
+        external.review_candidate(new["id"], "reject", {})
+        self.assertEqual(launch_recaps.run_daily(pages.__getitem__, NOW + timedelta(days=1))["queued"], 0)
+        self.assertEqual([item["title"] for item in external.pending_cases()], [existing.title])
+
+    def test_unavailable_recap_allows_retry_without_losing_collected_links(self):
+        first, existing = launch_recaps.PROJECTS
+
+        def fetch(url):
+            if url == existing.articles[0][1]:
+                raise OSError
+            post = "First" if url == first.articles[0][1] else "Later"
+            return f'<a href="https://threads.net/@hiio420.official/post/{post}">기록</a>'
+
+        result = launch_recaps.run_daily(fetch, NOW)
+        self.assertEqual(result, {"status": "partial", "queued": 1, "posts": 2})
+        self.assertEqual(launch_recaps.run_daily(fetch, NOW)["queued"], 0)
+        self.assertEqual(len(external.pending_cases()[0]["recap"]["posts"]), 2)
 
     def test_project_publication_and_append_across_sources(self):
         first = step("development", "2026-10-01", "https://blog.example.com/build")
