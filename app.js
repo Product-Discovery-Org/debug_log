@@ -167,7 +167,11 @@ function parsePromotionSearch(query) {
   if (/^(?:유입 전환|전환)(?: 기록| 사례)?$/u.test(phrase)) return { topic: 'conversion' };
 
   const situation = promotionSituation(query);
-  return situation ? { situation } : { phrase: promotionText(query) };
+  if (situation) return { situation };
+  if (/^(?:조회|노출).*(?:설치|다운로드)/u.test(phrase)) {
+    return { kind: 'download', preferViews: true };
+  }
+  return { phrase: promotionText(query) };
 }
 
 function metricMatches(metric, search) {
@@ -179,7 +183,9 @@ function promotionMatch(item, search) {
   if (search.situation) return matchPromotionSituation(item, search.situation);
   if (search.kind) {
     const metric = item.metrics?.find(entry => metricMatches(entry, search));
-    return metric ? { score: 1, reason: `${metric.label} ${metricValue(metric)}` } : { score: 0 };
+    if (!metric) return { score: 0 };
+    const hasViews = search.preferViews && item.metrics.some(entry => entry.kind === 'views' && hasObservedValue(entry));
+    return { score: hasViews ? 3 : 1, reason: `${metric.label} ${metricValue(metric)}` };
   }
   if (search.topic) {
     const fits = launchTopicsByKey[search.topic](item);

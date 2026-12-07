@@ -32,8 +32,8 @@ function lowReactionMatch(item, query) {
   if (!query.lowReaction || query.zeroReplies) return null;
 
   const lowViews = (item.metrics ?? []).find(metric => metric.kind === 'views'
-    && metric.state === 'reported' && /^(?:[1-4]?\d|50)회$/u.test(metric.value));
-  return lowViews ? { score: 10, reason: `${lowViews.label} ${lowViews.value}` } : null;
+    && hasObservedValue(metric) && /^(?:[1-4]?\d|50)회$/u.test(metricValue(metric)));
+  return lowViews ? { score: 10, reason: `${lowViews.label} ${metricValue(lowViews)}` } : null;
 }
 
 function followerMatch(item, query) {
