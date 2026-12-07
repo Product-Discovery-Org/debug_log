@@ -1,4 +1,4 @@
-"""Discover GitHub records, protect the daily quota, and publish approved drafts."""
+"""Discover GitHub records, protect the daily quota, and publish cases with usable citations."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -25,9 +25,8 @@ SEED_IDS = {
     "code-yeongyu/oh-my-openagent#5359", "code-yeongyu/oh-my-openagent#5361",
     "code-yeongyu/oh-my-openagent#5578", "first-fluke/oh-my-agent#1104",
 }
-EXCLUDE = re.compile(r"\b(?:security|vulnerability|exploit|cve|cwe|injection|xss|ssrf|rce|bypass)\b", re.I)
+EXCLUDE = re.compile(r"\b(?:security|vulnerabilit(?:y|ies)|exploit|cve|cwe|injection|xss|ssrf|rce|bypass|npm audit)\b|취약점|공격 재현", re.I)
 BUG = re.compile(r"\b(?:fix|bug|regression|wrong|fails?|broken|incorrect|hang|crash)\b|실패|오류|수정", re.I)
-CASE_ID = re.compile(r"github-[a-f0-9]{20}")
 
 
 def candidates(day):
@@ -78,7 +77,7 @@ def draft_candidate(case_id, repo, url):
     except (CollectionError, DraftError, ValueError) as error:
         fail(case_id, error)
         return False
-    return generate_saved(case_id, evidence)
+    return generate_saved(case_id, evidence, repo, url)
 
 
 def fail(case_id, error, evidence=None):
@@ -86,7 +85,7 @@ def fail(case_id, error, evidence=None):
             str(error), json.dumps(evidence, ensure_ascii=False) if evidence else None, case_id)
 
 
-def generate_saved(case_id, evidence):
+def generate_saved(case_id, evidence, repo, url):
     saved = json.dumps(evidence, ensure_ascii=False)
     execute("UPDATE github_drafts SET evidence = ? WHERE id = ?", saved, case_id)
     try:
@@ -94,30 +93,18 @@ def generate_saved(case_id, evidence):
     except DraftError as error:
         fail(case_id, error, evidence)
         return False
-    execute("UPDATE github_drafts SET state = 'pending', draft = ?, error = NULL WHERE id = ?",
-            json.dumps(draft, ensure_ascii=False), case_id)
-    return True
-
-
-def retry_draft(record):
-    case_id = record["id"]
-    if record["state"] != "failed" or not record["evidence"]:
-        raise ValueError("저장된 GitHub 자료가 있는 실패 사례만 다시 초안으로 만들 수 있어요.")
-    if not execute("UPDATE github_drafts SET state = 'collecting' WHERE id = ? AND state = 'failed' RETURNING id", case_id):
-        raise ValueError("이미 다른 화면에서 초안을 만들고 있어요.")
-    completed = generate_saved(case_id, record["evidence"])
-    return {"id": case_id, "state": "pending" if completed else "failed"}
+    return publish_draft(case_id, repo, url, saved, draft, "collecting") == "published"
 
 
 def run_daily():
     day = datetime.now(SEOUL).date()
     stamp = day.isoformat()
     if execute("SELECT day FROM crawl_runs WHERE day = ?", stamp):
-        return {"alreadyRun": True, "collected": 0, "drafted": 0, "failed": 0}
+        return {"alreadyRun": True, "collected": 0, "published": 0, "failed": 0}
     shortlist = list(candidates(day))
     # Only the request that inserts today's key can reserve records and call the LLM.
     if not execute("INSERT OR IGNORE INTO crawl_runs (day) VALUES (?) RETURNING day", stamp):
-        return {"alreadyRun": True, "collected": 0, "drafted": 0, "failed": 0}
+        return {"alreadyRun": True, "collected": 0, "published": 0, "failed": 0}
 
     work = []
     for key, repo, url in shortlist:
@@ -133,41 +120,13 @@ def run_daily():
             break
 
     if not work:
-        return {"collected": 0, "drafted": 0, "failed": 0}
+        return {"collected": 0, "published": 0, "failed": 0}
     with ThreadPoolExecutor(max_workers=min(3, len(work))) as pool:
-        drafted = sum(pool.map(lambda item: draft_candidate(*item), work))
-    return {"collected": len(work), "drafted": drafted, "failed": len(work) - drafted}
+        published = sum(pool.map(lambda item: draft_candidate(*item), work))
+    return {"collected": len(work), "published": published, "failed": len(work) - published}
 
 
-def review_queue():
-    rows = execute("""
-        SELECT id, source_url, repo, day, state, draft, error
-        FROM github_drafts
-        WHERE state IN ('collecting', 'pending', 'failed')
-        ORDER BY day DESC, id
-        LIMIT 100
-    """)
-    return [
-        {"id": case_id, "url": url, "repo": repo, "day": day, "state": state,
-         "title": json.loads(draft)["title"] if draft else None, "error": error}
-        for case_id, url, repo, day, state, draft, error in rows
-    ]
-
-
-def get_review(case_id):
-    if not CASE_ID.fullmatch(case_id):
-        raise ValueError("사례 주소를 확인해 주세요.")
-    rows = execute(
-        "SELECT id, source_url, repo, state, evidence, draft FROM github_drafts WHERE id = ?", case_id,
-    )
-    if not rows:
-        raise ValueError("사례를 찾을 수 없어요.")
-    _, url, repo, state, evidence, draft = rows[0]
-    return {"id": case_id, "url": url, "repo": repo, "state": state,
-            "evidence": json.loads(evidence) if evidence else None, "draft": json.loads(draft) if draft else None}
-
-
-def reviewed_case(record, body):
+def case_from_draft(record, body):
     status = body.get("status")
     title = body.get("title")
     sections = body.get("sections")
@@ -213,33 +172,43 @@ def reviewed_case(record, body):
     }
 
 
-def decide(case_id, body):
-    record = get_review(case_id)
-    decision = body.get("decision")
-    if decision == "retry":
-        return retry_draft(record)
-    if decision == "publish" and record["state"] == "pending":
-        item = reviewed_case(record, body)
-        result = execute(
-            """UPDATE github_drafts SET state = 'published', published_case = ?,
-               published_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-               WHERE id = ? AND state = 'pending' RETURNING id""",
-            json.dumps(item, ensure_ascii=False), case_id,
+def publish_draft(case_id, repo, url, saved_evidence, draft, expected_state):
+    evidence = json.loads(saved_evidence)
+    record = {"id": case_id, "repo": repo, "url": url, "evidence": evidence}
+    saved_draft = json.dumps(draft, ensure_ascii=False)
+    status = "unverified" if (evidence.get("pull") or {}).get("state") == "merged" and draft.get("change", {}).get("refs") else "open"
+    try:
+        if EXCLUDE.search(draft.get("title", "")):
+            raise ValueError("자동 게시 범위에서 제외된 주제예요.")
+        if not safe_source(url, repo):
+            raise ValueError("공개 GitHub 원본 주소를 확인하지 못했어요.")
+        original_ids = {source["id"] for source in evidence["sources"] if source["kind"] in ("issue", "pull")}
+        if not original_ids.intersection(draft.get("situation", {}).get("refs", [])):
+            raise ValueError("발생한 상황을 뒷받침할 이슈 또는 PR 본문 출처가 없어요.")
+        item = case_from_draft(record, {"title": draft.get("title"), "status": status, "sections": draft})
+        if not all(safe_source(link, repo) for links in item["sourcesBySection"].values() for _, link in links):
+            raise ValueError("자동 게시에서 쓸 수 없는 출처가 포함돼 있어요.")
+    except (TypeError, ValueError) as error:
+        changed = execute(
+            """UPDATE github_drafts SET state = 'rejected', draft = ?, error = ?
+               WHERE id = ? AND state = ? AND evidence = ? RETURNING id""",
+            saved_draft, str(error), case_id, expected_state, saved_evidence,
         )
-    elif decision == "reject" and record["state"] in ("pending", "failed"):
-        result = execute(
-            "UPDATE github_drafts SET state = 'rejected' WHERE id = ? AND state IN ('pending', 'failed') RETURNING id", case_id,
-        )
-    else:
-        raise ValueError("이미 처리됐거나 검토할 수 없는 사례예요.")
-    if not result:
-        raise ValueError("이미 다른 화면에서 처리한 사례예요.")
-    return {"id": case_id, "state": "published" if decision == "publish" else "rejected"}
+        return "rejected" if changed else "unchanged"
+
+    changed = execute(
+        """UPDATE github_drafts SET state = 'published', draft = ?, published_case = ?,
+           error = NULL, published_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+           WHERE id = ? AND state = ? AND evidence = ? RETURNING id""",
+        saved_draft, json.dumps(item, ensure_ascii=False), case_id, expected_state, saved_evidence,
+    )
+    return "published" if changed else "unchanged"
 
 
 def published_cases():
     return [json.loads(row[0]) for row in execute("""
         SELECT published_case FROM github_drafts
         WHERE state = 'published'
+          AND NOT EXISTS (SELECT 1 FROM removed_cases WHERE id = github_drafts.id)
         ORDER BY published_at DESC, id DESC
     """)]

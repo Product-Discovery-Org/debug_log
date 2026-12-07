@@ -14,7 +14,7 @@ let communityCases = [];
 let importedCases = [];
 
 function allCases() {
-  return [...importedCases, ...cases, ...communityCases];
+  return [...importedCases, ...communityCases];
 }
 
 function readRoute() {
@@ -204,7 +204,7 @@ async function refreshCases() {
     if (published.status === 'fulfilled') importedCases = published.value;
     if (personal.status === 'fulfilled') {
       communityCases = personal.value.map(item => {
-        const source = [...cases, ...importedCases].find(original => original.id === item.related);
+        const source = importedCases.find(original => original.id === item.related);
         return {
           ...item, community: true,
           topic: source?.topic || '개인 경험',

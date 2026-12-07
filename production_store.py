@@ -69,6 +69,7 @@ def cases():
         """
         SELECT id, body FROM community_cases
         WHERE published_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM removed_cases WHERE id = 'community-' || community_cases.id)
         ORDER BY published_at DESC, id DESC
         """
     )

@@ -27,3 +27,8 @@ CREATE TABLE IF NOT EXISTS github_drafts (
 );
 
 CREATE INDEX IF NOT EXISTS github_drafts_state ON github_drafts (state, day);
+
+CREATE TABLE IF NOT EXISTS removed_cases (
+    id TEXT PRIMARY KEY,
+    removed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);

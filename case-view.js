@@ -51,7 +51,7 @@ function caseVerification(item) {
 }
 
 function caseDetailContent(item) {
-  const changeHeading = { verified: '어떻게 해결했나', unverified: '바꾼 것', open: '시도한 것' }[item.status] || '바꾼 것 또는 시도한 것';
+  const changeHeading = { verified: '어떻게 해결했나', unverified: '바꾼 것', open: '시도한 것' }[item.status];
   const context = item.problem ? `<p>${text(item.problem)}</p>` : '';
   const aside = item.community ? '' : `<aside class="detail-aside">
         ${item.next ? `<section class="next-check"><h2>내 프로젝트에서 먼저 확인할 것</h2><p>${text(item.next)}</p></section>` : ''}
@@ -59,7 +59,7 @@ function caseDetailContent(item) {
       </aside>`;
   return `
     <div class="detail-heading">
-      <div class="detail-kicker">${item.status ? statusBadge(item) : '<span class="badge badge-pending">검토 대기</span>'}<span class="case-source">${caseSourceLabel(item)}</span></div>
+      <div class="detail-kicker">${statusBadge(item)}<span class="case-source">${caseSourceLabel(item)}</span></div>
       <h1 id="case-title" tabindex="-1">${text(item.title)}</h1>
       ${caseMetadata(item)}
     </div>

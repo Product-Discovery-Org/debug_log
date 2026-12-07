@@ -5,7 +5,7 @@ import json
 from urllib.parse import parse_qs, urlsplit
 
 import production_store
-from github_cases import published_cases
+from case_moderation import public_cases
 
 
 class handler(BaseHTTPRequestHandler):
@@ -39,7 +39,7 @@ class handler(BaseHTTPRequestHandler):
         if self.action() == "cases":
             self.respond(production_store.cases)
         elif self.action() == "public-cases":
-            self.respond(published_cases)
+            self.respond(public_cases)
         else:
             self.send_json(404, {"error": "요청 주소를 찾을 수 없어요."})
 

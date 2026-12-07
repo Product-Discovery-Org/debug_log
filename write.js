@@ -10,7 +10,7 @@ const cardSummary = document.querySelector('#preview-card-summary');
 const fields = ['title', 'tool', 'situation', 'change', 'evidence', 'remaining', 'status'];
 const params = new URLSearchParams(location.search);
 const from = params.get('from');
-let originCase = cases.find(item => item.id === from);
+let originCase;
 let storageKey;
 let draft;
 
@@ -177,8 +177,8 @@ publish.addEventListener('click', async () => {
 });
 
 async function initialize() {
-  const endpoint = from?.startsWith('github-') ? 'public-cases' : from?.startsWith('community-') ? 'cases' : '';
-  if (!originCase && endpoint) {
+  const endpoint = from?.startsWith('community-') ? 'cases' : 'public-cases';
+  if (from) {
     try {
       const response = await fetch(`/api/community/${endpoint}`);
       if (response.ok) originCase = (await response.json()).find(item => item.id === from);
