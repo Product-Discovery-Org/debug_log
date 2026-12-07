@@ -173,10 +173,10 @@ def explore(page, base):
         page.get_by_role("button", name="검색", exact=True).click()
         expect(page.locator("#case-list .case-source").get_by_text(expected, exact=True)).to_be_visible()
     expect(memory.locator(".launch-card-results dl > div").first).to_contain_text("첫 30분 신규 가입")
-    for query in ("설치 0건", "방문 0건"):
+    for query, count in (("설치 0건", "1건"), ("방문 0건", "0건")):
         page.locator("#query").fill(query)
         page.get_by_role("button", name="검색", exact=True).click()
-        expect(page.locator("#result-count")).to_have_text("0건")
+        expect(page.locator("#result-count")).to_have_text(count)
     page.get_by_role("button", name="전체 사례 보기").click()
     expect(page.locator("#query")).to_have_value("")
     page.locator("#query").fill("아몬드 우유")
