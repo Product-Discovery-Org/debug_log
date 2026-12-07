@@ -9,7 +9,7 @@ from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 SEEDS = json.loads(Path(__file__).with_name("exploration_seeds.json").read_text(encoding="utf-8"))
 CATEGORIES = {
     "ai": ("development", "marketing", "research", "sales-ops", "operations"),
-    "launch": ("team", "solo"),
+    "launch": ("team", "solo", "creator"),
 }
 FIELDS = {
     "title": 100, "project": 80, "situation": 500, "action": 900,
