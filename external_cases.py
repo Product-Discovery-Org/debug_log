@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
 from http.client import HTTPException
+from itertools import islice
 import json
 import re
 from time import monotonic
@@ -13,16 +14,17 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree
 
 from exploration import SEEDS, reviewed_fields
+import launch_timeline
 import production_store
 
 
 SEOUL = timezone(timedelta(hours=9))
 MAX_BYTES = 256 * 1024
 MAX_URL = 2048
-MAX_FEEDS = 3
 ITEMS_PER_FEED = 10
 REQUEST_SECONDS = 5
 EXTERNAL_ID = re.compile(r"external-[a-f0-9]{20}")
+ATOM = "{http://www.w3.org/2005/Atom}"
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,8 @@ class Feed:
     url: str
     host: str
     path_pattern: str
+    max_bytes: int = MAX_BYTES
+    topic_pattern: str = ""
 
 
 FEEDS = (
@@ -39,6 +43,11 @@ FEEDS = (
     Feed("디프만 블로그", "https://depromeet.medium.com/feed", "depromeet.medium.com",
          r"/[^/]+-([0-9a-f]{12})"),
     Feed("판단의 기록", "https://yjcoding.tistory.com/rss", "yjcoding.tistory.com", r"/([0-9]+)"),
+    Feed("Fadongkwon Soft", "https://fadongkwon.com/feed.xml", "fadongkwon.com",
+         r"/ko/posts/([a-z0-9-]+)"),
+    Feed("오뚝이 개발자", "https://rriver2.tistory.com/rss", "rriver2.tistory.com",
+         r"/entry/([^/]+)", max_bytes=2 * 1024 * 1024,
+         topic_pattern=r"앱\s*출시|앱스토어|1인\s*앱|Ourday|출시\s*심사|앱\s*홍보"),
 )
 
 SCHEMA = """
@@ -61,27 +70,28 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def fetch_feed(url):
-    if url not in {feed.url for feed in FEEDS[:MAX_FEEDS]}:
+    feed = next((feed for feed in FEEDS if feed.url == url), None)
+    if feed is None:
         raise ValueError("Feed is not on the allowlist")
     request = Request(url, headers={
         "User-Agent": "DebugLog feed reader (+https://github.com/Product-Discovery-Org/debug_log)",
-        "Accept": "application/rss+xml, application/xml, text/xml",
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
         "Accept-Encoding": "identity",
     })
     deadline = monotonic() + REQUEST_SECONDS
     with build_opener(NoRedirect).open(request, timeout=REQUEST_SECONDS) as response:
         content_type = response.headers.get_content_type()
-        if content_type not in ("application/rss+xml", "application/xml", "text/xml"):
-            raise ValueError("Feed did not return RSS")
+        if content_type not in ("application/rss+xml", "application/atom+xml", "application/xml", "text/xml"):
+            raise ValueError("Feed did not return RSS or Atom")
         if response.headers.get("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("Unsupported feed encoding")
         data = bytearray()
         while True:
             if monotonic() >= deadline:
                 raise TimeoutError("Feed deadline exceeded")
-            chunk = response.read1(min(8192, MAX_BYTES + 1 - len(data)))
+            chunk = response.read1(min(8192, feed.max_bytes + 1 - len(data)))
             data.extend(chunk)
-            if len(data) > MAX_BYTES:
+            if len(data) > feed.max_bytes:
                 raise ValueError("Feed too large")
             if not chunk:
                 return bytes(data)
@@ -108,35 +118,57 @@ def original(feed, raw):
     return case_id, urlunsplit(("https", feed.host, path, "", ""))
 
 
-def seed_keys():
-    urls = {item["source"][1] for item in SEEDS}
-    urls.update(url for item in SEEDS for step in item.get("timeline", ()) for _, url in step["sources"])
+def feed_source_keys(urls):
     return {source[0] for url in urls for feed in FEEDS if (source := original(feed, url))}
 
 
+def timeline_urls(steps):
+    return {url for step in steps for _, url in step["sources"]}
+
+
+def seed_urls():
+    urls = {item["source"][1] for item in SEEDS}
+    urls.update(timeline_urls(step for item in SEEDS for step in item.get("timeline", ())))
+    return urls
+
+
+def seed_keys():
+    return feed_source_keys(seed_urls())
+
+
 def feed_items(feed, data):
-    if len(data) > MAX_BYTES:
+    if len(data) > feed.max_bytes:
         raise ValueError("Feed too large")
     xml = data.decode("utf-8-sig")
     if "\x00" in xml or re.search(r"<!\s*(?:DOCTYPE|ENTITY)", xml, re.I):
         raise ValueError("Unsupported XML declaration")
     root = ElementTree.fromstring(xml)
     channel = root.find("channel")
-    if root.tag != "rss" or channel is None:
-        raise ValueError("Not an RSS channel")
+    if root.tag == "rss" and channel is not None:
+        items = ((item.findtext("title"), item.findtext("link"),
+                  (node.text or "" for node in item.iterfind("category"))) for item in channel.iterfind("item"))
+    elif root.tag == ATOM + "feed":
+        items = ((entry.findtext(ATOM + "title"),
+                  next((link.get("href") for link in entry.iterfind(ATOM + "link")
+                        if link.get("rel", "alternate") == "alternate"), None), ())
+                 for entry in root.iterfind(ATOM + "entry"))
+    else:
+        raise ValueError("Not an RSS or Atom feed")
     seen = seed_keys()
-    count = 0
-    for item in channel.iterfind("item"):
-        if count >= ITEMS_PER_FEED:
-            break
-        count += 1
-        title = " ".join((item.findtext("title") or "").split())
-        link = original(feed, (item.findtext("link") or "").strip())
+    added = 0
+    for raw_title, raw_url, topics in islice(items, 30 if feed.topic_pattern else ITEMS_PER_FEED):
+        title = " ".join((raw_title or "").split())
+        if feed.topic_pattern and not re.search(feed.topic_pattern, " ".join((title, *topics)), re.I):
+            continue
+        link = original(feed, (raw_url or "").strip())
         if link is None or not title or link[0] in seen:
             continue
         case_id, url = link
         seen.add(case_id)
         yield case_id, url, title[:160]
+        added += 1
+        if added == ITEMS_PER_FEED:
+            break
 
 
 def initialize():
@@ -151,7 +183,7 @@ def table_exists():
 
 def scan(fetch=fetch_feed):
     """Read each feed at most once; no article requests, retries or inferred claims."""
-    for feed in FEEDS[:MAX_FEEDS]:
+    for feed in FEEDS:
         try:
             items = list(feed_items(feed, fetch(feed.url)))
         except (OSError, ValueError, HTTPException, ElementTree.ParseError):
@@ -169,43 +201,92 @@ def run_daily(fetch=fetch_feed, now=None):
         return {**outcome, "alreadyRun": True}
     if not table_exists():
         initialize()
+    linked = feed_source_keys(linked_timeline_urls())
     for feed, items in scan(fetch):
         if items is None:
             outcome["sources"][feed.name] = "unavailable"
             continue
         outcome["sources"][feed.name] = "ok"
-        for case_id, url, title in items:
+        candidates = [item for item in items if item[0] not in linked]
+        if candidates:
+            placeholders = ", ".join("(?, ?, ?, ?, ?)" for _ in candidates)
             inserted = production_store.execute(
-                """INSERT INTO external_candidates (id, source_url, source_name, title, found_on)
-                   VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id""",
-                case_id, url, feed.name, title, day,
+                f"""INSERT INTO external_candidates (id, source_url, source_name, title, found_on)
+                    VALUES {placeholders} ON CONFLICT DO NOTHING RETURNING id""",
+                *(field for case_id, url, title in candidates for field in (case_id, url, feed.name, title, day)),
             )
             outcome["queued"] += len(inserted)
     return outcome
 
 
+def linked_timeline_urls():
+    grouped = launch_timeline.entries_by_case()
+    urls = timeline_urls(step for steps in grouped.values() for step in steps)
+    for record in published_cases(include_removed=True):
+        urls.update(timeline_urls(record.get("timeline", ())))
+    return urls
+
+
 def pending_cases():
     if not table_exists():
         return []
+    linked = feed_source_keys(linked_timeline_urls())
     return [
         {"id": case_id, "source": [source, url], "title": title, "foundOn": found_on}
         for case_id, url, source, title, found_on in production_store.execute(
             """SELECT id, source_url, source_name, title, found_on FROM external_candidates
-               WHERE state = 'pending' ORDER BY found_on, id LIMIT 100"""
+               WHERE state = 'pending' AND id NOT IN (SELECT value FROM json_each(?))
+               ORDER BY found_on, id LIMIT 100""", json.dumps(sorted(linked)),
         )
     ]
 
 
-def published_cases():
+def published_cases(include_removed=False):
     if not table_exists():
         return []
     rows = production_store.execute(
         """SELECT published_case FROM external_candidates
            WHERE state = 'published'
-           AND NOT EXISTS (SELECT 1 FROM removed_cases WHERE id = external_candidates.id)
-           ORDER BY published_at DESC, id"""
+           AND (? = 'yes' OR NOT EXISTS (SELECT 1 FROM removed_cases WHERE id = external_candidates.id))
+           ORDER BY published_at DESC, id""", "yes" if include_removed else "no",
     )
     return [json.loads(body) for body, in rows]
+
+
+def checked_story(body):
+    if body.get("sourceChecked") is not True:
+        raise ValueError("원문을 열어 행동, 결과와 집계 범위를 대조해 주세요.")
+    fields = reviewed_fields(body)
+    timeline = body.get("timeline")
+    if fields["area"] == "launch" and timeline not in (None, []):
+        fields["timeline"] = launch_timeline.reviewed_steps(timeline)
+    return fields
+
+
+def publish_project(body):
+    fields = checked_story(body)
+    if fields["area"] != "launch" or not fields.get("timeline"):
+        raise ValueError("출시·홍보 사례의 첫 과정과 원문 링크를 입력해 주세요.")
+    label, url = fields["timeline"][0]["sources"][0]
+    match = next((source for feed in FEEDS if (source := original(feed, url))), None)
+    source_key = launch_timeline.source_key(url)
+    case_id, stored_url = match or ("external-" + hashlib.sha256(source_key.encode()).hexdigest()[:20], url)
+    if not table_exists():
+        initialize()
+    existing = seed_urls() | linked_timeline_urls()
+    if case_id in feed_source_keys(existing) or source_key in {launch_timeline.source_key(url) for url in existing}:
+        raise ValueError("이미 사례에 등록된 원문이에요. 기존 사례에 과정을 추가해 주세요.")
+    record = {"id": case_id, **fields, "source": [label, url]}
+    changed = production_store.execute(
+        """INSERT INTO external_candidates (id, source_url, source_name, title, found_on, state, published_case, published_at)
+           VALUES (?, ?, ?, ?, ?, 'published', ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+           ON CONFLICT DO NOTHING RETURNING id""",
+        case_id, stored_url, label, fields["title"], datetime.now(SEOUL).date().isoformat(),
+        json.dumps(record, ensure_ascii=False),
+    )
+    if not changed:
+        raise ValueError("대기 목록이나 게시된 사례에 이미 같은 원문이 있어요.")
+    return {"id": case_id}
 
 
 def review_candidate(case_id, decision, body):
@@ -221,9 +302,7 @@ def review_candidate(case_id, decision, body):
             case_id,
         )
     else:
-        if body.get("sourceChecked") is not True:
-            raise ValueError("원문을 열어 행동, 결과와 집계 범위를 대조해 주세요.")
-        fields = reviewed_fields(body)
+        fields = checked_story(body)
         source = production_store.execute(
             "SELECT source_name, source_url FROM external_candidates WHERE id = ? AND state = 'pending'",
             case_id,

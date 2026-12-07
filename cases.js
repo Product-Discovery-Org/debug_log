@@ -9,6 +9,8 @@ const areaCategories = {
   launch: { team: '개발팀', solo: '1인 개발자' },
 };
 
+const launchStages = { development: '개발', launch: '출시', promotion: '홍보' };
+
 const metricKinds = {
   views: '조회', acquisition: '유입·신규', download: '다운로드·설치',
   signup: '가입', usage: '실사용', sales: '판매·주문', operations: '운영', benchmark: '벤치마크',

@@ -18,6 +18,14 @@ const rejectExternal = document.querySelector('#external-reject');
 const closeExternal = document.querySelector('#external-close');
 const externalTitle = document.querySelector('#external-title');
 const externalSource = document.querySelector('#external-source');
+const newProject = document.querySelector('#project-new');
+const candidateTimeline = document.querySelector('#candidate-timeline');
+const candidateSteps = document.querySelector('#candidate-steps');
+const addStep = document.querySelector('#step-add');
+const appendSource = document.querySelector('#append-source');
+const appendStep = document.querySelector('#append-step');
+const stepTemplate = document.querySelector('#timeline-step');
+const maxSteps = 8;
 let token;
 let cases = [];
 let selected;
@@ -73,6 +81,11 @@ function openCase(item) {
   selected = item;
   message.textContent = '';
   preview.innerHTML = caseDetailContent(item);
+  const canAppend = item.area === 'launch' && item.metrics && !item.archived;
+  appendSource.hidden = !canAppend;
+  appendSource.reset();
+  appendStep.replaceChildren();
+  if (canAppend) appendStep.append(stepField(null));
   showDetail(true);
   preview.querySelector('h1').focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -84,12 +97,7 @@ login.addEventListener('submit', async event => {
   message.textContent = '관리 목록을 불러오고 있어요.';
   try {
     cases = await request();
-    try {
-      pending = await request(null, 'pending');
-    } catch {
-      pendingAvailable = false;
-    }
-    renderPending();
+    await refreshPending();
     renderList();
     tokenInput.value = '';
     login.hidden = true;
@@ -100,6 +108,16 @@ login.addEventListener('submit', async event => {
     message.textContent = error.message;
   }
 });
+
+async function refreshPending() {
+  try {
+    pending = await request(null, 'pending');
+    pendingAvailable = true;
+  } catch {
+    pendingAvailable = false;
+  }
+  renderPending();
+}
 
 function renderPending() {
   externalList.replaceChildren();
@@ -126,6 +144,7 @@ function categoryOptions() {
   const fields = externalForm.elements;
   fields.category.replaceChildren(new Option('선택해 주세요', ''),
     ...Object.entries(areaCategories[fields.area.value]).map(([key, label]) => new Option(label, key)));
+  candidateTimeline.disabled = candidateTimeline.hidden = fields.area.value !== 'launch';
 }
 
 function updateMetricControls() {
@@ -170,39 +189,90 @@ function metricField() {
   return kind;
 }
 
-function editCandidate(item) {
+function stepField(onRemove) {
+  const row = stepTemplate.content.firstElementChild.cloneNode(true);
+  row.querySelector('select').replaceChildren(new Option('선택해 주세요', ''),
+    ...Object.entries(launchStages).map(([key, label]) => new Option(label, key)));
+  const removeStep = row.querySelector('[data-remove-step]');
+  removeStep.hidden = !onRemove;
+  if (onRemove) {
+    removeStep.addEventListener('click', () => {
+      row.remove();
+      onRemove();
+    });
+  }
+  return row;
+}
+
+function addCandidateStep() {
+  if (candidateSteps.children.length >= maxSteps) return;
+  const row = stepField(() => {
+    addStep.disabled = false;
+    addStep.focus();
+  });
+  candidateSteps.append(row);
+  addStep.disabled = candidateSteps.children.length >= maxSteps;
+  return row;
+}
+
+function stepData(row) {
+  return Object.fromEntries([...row.querySelectorAll('[data-step]')].map(
+    field => [field.dataset.step, field.value.trim()],
+  ));
+}
+
+function editCandidate(item = null) {
   externalForm.reset();
+  const fields = externalForm.elements;
+  fields.area.value = item ? 'ai' : 'launch';
+  fields.area.disabled = !item;
   externalMetrics.replaceChildren();
+  candidateSteps.replaceChildren();
+  addStep.disabled = false;
   categoryOptions();
-  metricField();
-  candidate = item;
-  externalTitle.textContent = item.title;
-  externalSource.innerHTML = sourceLink(item.source);
-  externalForm.elements.title.value = [...item.title].slice(0, 100).join('');
+  const kind = metricField();
+  candidate = item ?? { id: null };
+  rejectExternal.hidden = !item;
+  externalTitle.textContent = item?.title ?? '원문 링크로 새 프로젝트 작성';
+  externalSource.innerHTML = item ? sourceLink(item.source) : '';
+  fields.title.value = [...(item?.title ?? '')].slice(0, 100).join('');
+  if (!item) {
+    addCandidateStep();
+    fields.result.value = fields.period.value = fields.denominator.value = '미공개';
+    fields.scope.value = '각 단계의 원문에서 확인한 행동을 기록했습니다.';
+    const metric = externalMetrics.firstElementChild;
+    kind.value = 'usage';
+    metric.querySelector('[data-metric=label]').value = '게시 이후 실제 사용';
+    const state = metric.querySelector('[data-metric=state]');
+    state.value = 'undisclosed';
+    state.dispatchEvent(new Event('change'));
+  }
   externalForm.hidden = false;
   externalTitle.focus();
 }
 
 function closeCandidate() {
+  const hadRSS = Boolean(candidate?.id);
   candidate = null;
   externalForm.hidden = true;
-  (externalList.querySelector('button') || search).focus();
+  ((hadRSS && externalList.querySelector('button')) || newProject).focus();
 }
 
 async function resolveCandidate(action, payload) {
-  if (!candidate) return;
-  const id = candidate.id;
+  const editing = candidate;
+  if (!editing) return;
+  const id = editing.id;
   const submit = externalForm.querySelector('[type=submit]');
   submit.disabled = rejectExternal.disabled = closeExternal.disabled = true;
   try {
     await request({ ...payload, id, action });
     pending = pending.filter(item => item.id !== id);
     renderPending();
-    if (candidate?.id === id) closeCandidate();
-    message.textContent = action === 'publish' ? '검토한 사례를 공개했어요.' : '후보를 제외했어요.';
-    if (action === 'publish') {
+    if (candidate === editing) closeCandidate();
+    message.textContent = action === 'reject' ? '후보를 제외했어요.' : '검토한 사례를 공개했어요.';
+    if (action !== 'reject') {
       try {
-        cases = await request();
+        [cases] = await Promise.all([request(), refreshPending()]);
         renderList();
       } catch {
         message.textContent = '사례를 공개했어요. 게시 목록은 새로고침해서 확인해 주세요.';
@@ -216,6 +286,8 @@ async function resolveCandidate(action, payload) {
 }
 
 externalForm.elements.area.addEventListener('change', categoryOptions);
+newProject.addEventListener('click', () => editCandidate());
+addStep.addEventListener('click', () => addCandidateStep()?.querySelector('select').focus());
 addMetric.addEventListener('click', () => metricField()?.focus());
 closeExternal.addEventListener('click', closeCandidate);
 rejectExternal.addEventListener('click', () => {
@@ -226,11 +298,42 @@ rejectExternal.addEventListener('click', () => {
 externalForm.addEventListener('submit', event => {
   event.preventDefault();
   const fields = Object.fromEntries(new FormData(externalForm));
+  fields.area = externalForm.elements.area.value;
   // "action" is a story field; the separate API verb must not replace it.
   const metrics = [...externalMetrics.children].map(row => Object.fromEntries(
     [...row.querySelectorAll('[data-metric]:not(:disabled)')].map(field => [field.dataset.metric, field.value.trim()]),
   ));
-  resolveCandidate('publish', { story: { ...fields, sourceChecked: externalForm.elements.sourceChecked.checked, metrics } });
+  const timeline = candidateTimeline.disabled ? [] : [...candidateSteps.children].map(stepData);
+  const story = { ...fields, sourceChecked: externalForm.elements.sourceChecked.checked, metrics, timeline };
+  resolveCandidate(candidate?.id ? 'publish' : 'create-project', { story });
+});
+
+appendSource.addEventListener('submit', async event => {
+  event.preventDefault();
+  const item = selected;
+  if (!item) return;
+  const submit = appendSource.querySelector('[type=submit]');
+  submit.disabled = true;
+  try {
+    await request({
+      id: item.id, action: 'add-source', step: stepData(appendStep.firstElementChild),
+      sourceChecked: appendSource.elements.sourceChecked.checked,
+    });
+    try {
+      [cases] = await Promise.all([request(), refreshPending()]);
+      renderList();
+      const updated = cases.find(record => record.id === item.id);
+      if (selected?.id === item.id && updated) openCase(updated);
+      message.textContent = '프로젝트 과정에 원문을 추가했어요.';
+    } catch {
+      appendSource.reset();
+      message.textContent = '원문을 추가했어요. 새로고침하면 과정에서 확인할 수 있어요.';
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
 });
 
 search.addEventListener('input', renderList);

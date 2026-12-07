@@ -171,6 +171,8 @@ def manage_and_write(page, base):
         "result": "가입 증가가 관측되지 않음", "period": "하루", "denominator": "게시물 1개", "scope": "실사용은 미공개",
     }.items():
         page.locator(f"#external-form [name={name}]").fill(value)
+    page.get_by_role("button", name="과정 추가").click()
+    fill_step(page.locator("#candidate-steps fieldset"), "development", "2026-10-01", "공개한 개발 기록", URL)
     page.locator("[data-metric=kind]").select_option("signup")
     page.locator("[data-metric=label]").fill("신규 가입")
     page.locator("[data-metric=state]").select_option("zero")
@@ -179,6 +181,7 @@ def manage_and_write(page, base):
     expect(page.get_by_text("검토한 사례를 공개했어요.")).to_be_visible()
     record = next(item for item in page.request.get(base + "/api/community/public-cases").json() if item["title"] == "검토 대기 출시 기록")
     assert record["action"] == "원문에 적힌 게시"
+    assert record["timeline"][0]["sources"][0][1] == URL
     page.goto(base + f"/#case/{record['id']}")
     expect(page.locator("#detail").get_by_text("0건", exact=True)).to_be_visible()
     page.locator(".participate a").click()
@@ -201,6 +204,54 @@ def manage_and_write(page, base):
     assert not any(item["id"] == record["id"] for item in page.request.get(base + "/api/community/public-cases").json())
 
 
+def fill_step(row, stage, date, title, url):
+    row.get_by_role("combobox", name="단계", exact=True).select_option(stage)
+    row.get_by_label("게시일").fill(date)
+    row.get_by_label("단계 제목").fill(title)
+    row.get_by_label("실제로 한 행동").fill("원문에서 확인한 작업과 게시 방식입니다.")
+    row.get_by_label("원문 링크").fill(url)
+
+
+def projects_from_links(page, base):
+    assert page.request.post(base + "/api/review", data={"action": "add-source"}).status == 401
+    page.goto(base + "/review.html")
+    page.get_by_label("운영자 접근 키").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    page.get_by_role("button", name="원문 링크로 새 프로젝트 작성").click()
+    form = page.locator("#external-form")
+    form.get_by_label("사례 분류").select_option("solo")
+    form.locator("[name=title]").fill("세 출처에서 확인한 테스트 프로젝트")
+    form.get_by_label("팀·프로젝트 이름").fill("테스트 프로젝트")
+    form.get_by_label("상황", exact=True).fill("베타와 출시를 이어서 기록했습니다.")
+    form.get_by_label("실제로 한 일", exact=True).fill("개발기를 먼저 올리고 출시했습니다.")
+    steps = form.locator("#candidate-steps fieldset")
+    fill_step(steps.nth(0), "launch", "2026-10-08", "Threads에 첫 출시 소식",
+              "https://threads.net/@maker/post/test_code?utm_source=test")
+    form.get_by_role("button", name="과정 추가").click()
+    fill_step(steps.nth(1), "development", "2026-10-01", "개발 블로그에 베타 기록",
+              "https://developer.example.com/beta")
+    form.get_by_role("checkbox").check()
+    form.get_by_role("button", name="검토 완료 및 공개").click()
+    page.get_by_role("button", name="세 출처에서 확인한 테스트 프로젝트").click()
+    append = page.locator("#append-source")
+    fill_step(append, "promotion", "2026-10-10", "인스타 릴스로 사용 화면 공유",
+              "https://instagram.com/maker/reel/test_reel/?igsh=sample")
+    append.get_by_role("checkbox").check()
+    append.get_by_role("button", name="과정에 원문 추가").click()
+    expect(page.get_by_text("프로젝트 과정에 원문을 추가했어요.")).to_be_visible()
+    record = next(item for item in page.request.get(base + "/api/community/public-cases").json()
+                  if item["title"] == "세 출처에서 확인한 테스트 프로젝트")
+    page.goto(base + f"/#case/{record['id']}")
+    expect(page.get_by_role("heading", name="개발·출시·홍보 과정")).to_be_visible()
+    expect(page.locator(".promotion-timeline h3")).to_have_text([
+        "개발 블로그에 베타 기록", "Threads에 첫 출시 소식", "인스타 릴스로 사용 화면 공유",
+    ])
+    expect(page.locator(".promotion-timeline .category-tag")).to_have_text(["개발", "출시", "홍보"])
+    expect(page.get_by_role("link", name=re.compile("Instagram 릴스"))).to_have_attribute(
+        "href", "https://www.instagram.com/reel/test_reel/",
+    )
+
+
 def smoke(base, local=False):
     with sync_playwright() as p:
         chromium = shutil.which("chromium")
@@ -211,6 +262,7 @@ def smoke(base, local=False):
         explore(page, base)
         if local:
             manage_and_write(page, base)
+            projects_from_links(page, base)
         else:
             assert page.request.get(base + "/api/review?action=pending").status == 401
             assert page.request.get(base + "/api/crawl").status == 401

@@ -2,8 +2,8 @@
 
 from urllib.parse import parse_qs, urlsplit
 
-from external_cases import pending_cases, review_candidate
-from case_moderation import managed_cases, remove_case
+from external_cases import pending_cases, publish_project, review_candidate
+from case_moderation import add_launch_source, managed_cases, remove_case
 from http_api import JsonHandler
 from production_store import StorageError
 
@@ -31,11 +31,16 @@ class handler(JsonHandler):
     def mutate(self):
         body = self.body()
         case_id = body.get("id")
-        if body.get("action") in ("publish", "reject"):
+        action = body.get("action")
+        if action == "add-source":
+            return add_launch_source(case_id, body)
+        if action in ("publish", "reject", "create-project"):
             story = body.get("story", {})
             if not isinstance(story, dict):
                 raise ValueError("사례 내용을 확인해 주세요.")
-            return review_candidate(case_id, body["action"], story)
-        if body.get("action") not in (None, "remove"):
+            if action == "create-project":
+                return publish_project(story)
+            return review_candidate(case_id, action, story)
+        if action not in (None, "remove"):
             raise ValueError("지원하지 않는 관리 작업이에요.")
         return remove_case(case_id)
