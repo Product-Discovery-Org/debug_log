@@ -231,6 +231,834 @@
     ]
   },
   {
+    "id": "moa-budget-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "moa 가계부",
+    "title": "가계부 기능을 먼저 소개하고 출시 2주 차에 사용자 감소를 공개했다",
+    "situation": "퇴근 후 혼자 앱을 만든 개발자가 가계부와 자산 관리를 한 화면에 넣은 moa를 출시했다.",
+    "action": "첫 공개 소개에서 가계부 자동화와 투자·자산 기능을 설명하고 두 앱 마켓을 안내했다. 이후 기능 안내 대신 출시 2주 차에 겪고 있는 사용자 감소를 적고 다른 개발자에게 홍보 방식을 물었다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 초",
+        "stage": "promotion",
+        "title": "가계부 쓰기를 줄여주는 기능으로 앱을 소개했다",
+        "detail": "가계부 입력을 자동화하고 자산도 함께 관리할 수 있다고 설명했다. 주식·코인 수익률과 주택 실거래가 기능까지 소개하고 플레이스토어와 앱스토어를 안내했다.",
+        "sources": [
+          [
+            "moa 앱 소개",
+            "https://www.threads.com/@choys.code/post/DgZ8xWGCT_M"
+          ]
+        ]
+      },
+      {
+        "date": "첫 소개 뒤",
+        "stage": "promotion",
+        "title": "Threads를 시작하자마자 광고 글을 올린 일을 돌아봤다",
+        "detail": "계정을 만들고 4일 차에, 인사나 교류 전에 앱을 알리려 했다고 돌아봤다. 첫 시도를 어떻게 느꼈는지 기록했다.",
+        "sources": [
+          [
+            "계정 시작 4일 차 회고",
+            "https://www.threads.com/@choys.code/post/DgbqIYgkwL8"
+          ]
+        ]
+      },
+      {
+        "date": "출시 2주 차",
+        "stage": "promotion",
+        "title": "사용자 감소를 공개하고 구체적으로 도움을 요청했다",
+        "detail": "가계부 사용자가 줄고 있다고 밝히고 다른 1인 개발자들에게 출시 뒤 홍보를 어떻게 하는지 물었다.",
+        "sources": [
+          [
+            "출시 2주 차 공개 기록",
+            "https://www.threads.com/@choys.code/post/DgmBHRAE97z"
+          ]
+        ]
+      }
+    ],
+    "result": "앱 소개 글은 조회 114회·좋아요 5개·답글 4개였다. 출시 2주 차 글은 조회 약 6천 회·좋아요 78개·답글 51개였다. 개발자는 사용자 감소를 보고했고 구체적인 규모는 공개하지 않았다.",
+    "period": "2026년 12월 초 앱 소개와 출시 2주 차 글. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "앱 소개 글 1개와 사용자 감소 회고 1개",
+    "scope": "두 글의 공개 반응을 확인했다. 소개 이후 사용자 감소는 작성자 보고이며, 방문·설치·사용 감소 폭은 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "가계부 소개 글 조회",
+        "state": "reported",
+        "value": "114회"
+      },
+      {
+        "kind": "views",
+        "label": "출시 2주 차 질문 글 조회",
+        "state": "reported",
+        "value": "약 6천 회"
+      },
+      {
+        "kind": "usage",
+        "label": "앱 사용자 규모",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "moa 앱 소개",
+      "https://www.threads.com/@choys.code/post/DgZ8xWGCT_M"
+    ]
+  },
+  {
+    "id": "lapia-first-promotion",
+    "area": "launch",
+    "category": "service",
+    "project": "라피아",
+    "title": "테스터 그룹 가입을 안내하던 글에서 정식 설치 링크로 바꿨다",
+    "situation": "두 사람이 일정·메모·가계부를 함께 쓰는 앱이다. 안드로이드 비공개 테스트를 거쳐 Google Play에 공개했다.",
+    "action": "업데이트 글 다음 답글에 테스터 그룹 가입과 테스트 설치를 안내했다. 테스트가 끝나자 본문에서 바로 Play 스토어 링크를 안내하고 둘이 함께 쓰는 구체적인 장면을 적었다.",
+    "timeline": [
+      {
+        "date": "2026년 11월 20일",
+        "stage": "promotion",
+        "title": "기능 업데이트 글 끝에 두 단계의 테스트 참여 방법을 달았다",
+        "detail": "입금·송금 알림과 이체 구분을 소개했다. 이어진 답글에는 테스터 그룹에 가입한 뒤 같은 Gmail로 테스트 참여와 설치를 하도록 링크를 각각 붙였다.",
+        "sources": [
+          [
+            "비공개 테스트 중 업데이트",
+            "https://www.threads.com/@lapia_dev/post/Df8yrfbH8S8"
+          ],
+          [
+            "테스터 그룹·설치 답글",
+            "https://www.threads.com/@lapia_dev/post/Df8yr9Gn7mo"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "업데이트에서 테스터 등록 없이 받을 수 있다고 알렸다",
+        "detail": "장소 정렬, 메모 알림, 키보드 등 달라진 기능과 함께 Play 스토어에서 바로 받을 수 있다고 안내했다.",
+        "sources": [
+          [
+            "누구나 설치할 수 있다고 알린 글",
+            "https://www.threads.com/@lapia_dev/post/DgoLApcnznh"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "정식 출시 글을 고정하고 둘이 함께 쓰는 장면을 소개했다",
+        "detail": "한 달력에 일정 넣기, 장보기 체크리스트, 같이 쓴 돈 확인하기를 예로 들고 스토어 링크를 붙였다.",
+        "sources": [
+          [
+            "정식 출시 고정 글",
+            "https://www.threads.com/@lapia_dev/post/DgoqqTWHwNJ"
+          ]
+        ]
+      }
+    ],
+    "result": "비공개 테스트 때 업데이트 글은 조회 43회·좋아요 1개·답글 1개였다. 공개 전환 업데이트는 조회 30회·좋아요 2개·답글 1개, 정식 출시 고정 글은 조회 52회·좋아요 1개·답글 7개였다.",
+    "period": "2026년 11월 20일 비공개 테스트부터 12월 7일 정식 출시까지. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "업데이트와 출시 글 3개",
+    "scope": "각 글의 공개 반응이다. 답글에는 작성자가 이어 올린 글이 포함될 수 있다. 테스터 수와 정식 설치 수는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "비공개 테스트 중 업데이트 조회",
+        "state": "reported",
+        "value": "43회"
+      },
+      {
+        "kind": "views",
+        "label": "설치 경로 변경 안내 조회",
+        "state": "reported",
+        "value": "30회"
+      },
+      {
+        "kind": "views",
+        "label": "정식 출시 글 조회",
+        "state": "reported",
+        "value": "52회"
+      },
+      {
+        "kind": "download",
+        "label": "게시물 유입 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "비공개 테스트 중 업데이트",
+      "https://www.threads.com/@lapia_dev/post/Df8yrfbH8S8"
+    ]
+  },
+  {
+    "id": "cuelight-threads-demos",
+    "area": "launch",
+    "category": "service",
+    "project": "Cuelight 큐라이트",
+    "title": "찬양팀에 소리 분리 가이드를 올리고 실제 연주 상황을 시연했다",
+    "situation": "찬양팀과 세션 연주자가 멀티트랙을 재생할 때 쓰는 앱이다. 개발 계정이 찬양팀·음향 주제로 사용 장면을 공유했다.",
+    "action": "음향 설정을 그림으로 설명한 게시물에서 출발해 템포가 바뀌는 음원과 코러스가 반복되는 연습 상황을 각각 시연했다. 후속 글에서 App Store와 안드로이드 테스터 경로를 안내했다.",
+    "timeline": [
+      {
+        "date": "2026년 11월 25일",
+        "stage": "promotion",
+        "title": "인이어와 객석에 나가는 소리를 8장으로 설명했다",
+        "detail": "연주자는 인이어로 클릭과 가이드를 듣고 객석에는 반주만 나가도록, 출력 수에 따라 설정하는 방법을 설명했다.",
+        "sources": [
+          [
+            "채널 분리 안내",
+            "https://www.threads.com/@cuelightapp/post/DgKUpnDHwmF"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 11월 27일",
+        "stage": "promotion",
+        "title": "템포가 바뀌는 구간을 음성으로 들려줬다",
+        "detail": "클릭이 없는 음원을 분석한 뒤 가이드와 클릭이 템포 전환에 맞춰 따라가는 장면을 담았다. 다른 찬양팀은 어떻게 맞추는지 물었다.",
+        "sources": [
+          [
+            "템포 전환 시연",
+            "https://www.threads.com/@cuelightapp/post/DgPeTN0hzP7"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "라이브에서 코러스를 한 번 더 부르는 상황을 보여줬다",
+        "detail": "곡 순서에 코러스를 한 번 더 넣고 가이드가 다음 구간을 음성으로 부르는 장면을 시연했다. iOS 설치와 안드로이드 테스트 경로를 같이 안내했다.",
+        "sources": [
+          [
+            "코러스 반복 시연과 테스트 안내",
+            "https://www.threads.com/@cuelightapp/post/DgpP4BxMmZO"
+          ]
+        ]
+      }
+    ],
+    "result": "채널 분리 글은 조회 11회, 템포 전환 영상은 19회, 코러스 반복 글은 12회였다. 확인 시 세 글 모두 좋아요와 답글에 숫자가 표시되지 않았다.",
+    "period": "2026년 11월 25일~12월 7일. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "같은 계정에서 공유한 안내·시연 글 3개",
+    "scope": "확인 시점의 화면에 보이는 공개 반응이다. 다운로드·테스터 가입 수와 글별 기여도는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "채널 분리 안내 조회",
+        "state": "reported",
+        "value": "11회"
+      },
+      {
+        "kind": "views",
+        "label": "템포 전환 시연 조회",
+        "state": "reported",
+        "value": "19회"
+      },
+      {
+        "kind": "views",
+        "label": "코러스 반복 시연 조회",
+        "state": "reported",
+        "value": "12회"
+      },
+      {
+        "kind": "download",
+        "label": "게시물 유입 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "채널 분리 안내",
+      "https://www.threads.com/@cuelightapp/post/DgKUpnDHwmF"
+    ]
+  },
+  {
+    "id": "walk-ground-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "걸어땅",
+    "title": "걸어온 길을 캐릭터가 따라가는 짧은 영상으로 걷기 앱을 소개했다",
+    "situation": "걸은 경로를 캐릭터로 다시 재생하는 걷기 앱이다. 1인 개발자가 iOS와 안드로이드 출시 글을 같은 계정에 올렸다.",
+    "action": "걷는 사람에게 말을 거는 문장과 화면 녹화를 먼저 올렸다. 스토어 링크는 자기 답글에 달았다. 안드로이드 출시 때는 베타 참가자에게 감사 인사를 하고 두 스토어 링크를 답글에 넣었다.",
+    "timeline": [
+      {
+        "date": "2026년 11월 12일",
+        "stage": "promotion",
+        "title": "걷는 사람을 부르고 핵심 화면을 바로 보여줬다",
+        "detail": "캐릭터가 걸었던 경로를 다시 따라가는 장면을 영상으로 붙였다. 다음 답글에 iOS 다운로드 링크를 달고 안드로이드는 준비 중이라고 밝혔다.",
+        "sources": [
+          [
+            "걷기 앱 소개 영상",
+            "https://www.threads.com/@yeon.make.things/post/DfoBNtPEzuD"
+          ],
+          [
+            "iOS 다운로드 답글",
+            "https://www.threads.com/@yeon.make.things/post/DfoBWjGE16f"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 초",
+        "stage": "promotion",
+        "title": "안드로이드 출시와 베타 참여자 혜택을 알렸다",
+        "detail": "안드로이드 이용자와 베타 테스터에게 인사하고 테스터에게 앱 코인 10개를 지급했다고 썼다. 이어 Android와 iOS 설치 링크를 함께 올렸다.",
+        "sources": [
+          [
+            "안드로이드 출시",
+            "https://www.threads.com/@yeon.make.things/post/Dgcgw69E3Ps"
+          ],
+          [
+            "두 스토어 링크 답글",
+            "https://www.threads.com/@yeon.make.things/post/DgchEAHE7HI"
+          ]
+        ]
+      }
+    ],
+    "result": "걷기 앱 소개 글은 조회 약 16만 회·좋아요 약 1,100개·답글 187개였다. 안드로이드 출시 글은 조회 약 9,600회·좋아요 114개·답글 141개였다.",
+    "period": "2026년 11월 iOS 소개부터 12월 초 안드로이드 출시까지. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "iOS 사용 영상과 안드로이드 출시 공지 각 1개",
+    "scope": "Threads 게시물 두 개의 누적 공개 반응이다. 두 글의 게시 시점과 노출 기간이 다르며, 게시물별 설치 수는 원문에 없다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "iOS 소개 영상 게시물 조회",
+        "state": "reported",
+        "value": "약 16만 회"
+      },
+      {
+        "kind": "views",
+        "label": "안드로이드 출시 게시물 조회",
+        "state": "reported",
+        "value": "약 9,600회"
+      },
+      {
+        "kind": "download",
+        "label": "두 게시물에서 발생한 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "걷기 앱 소개 영상",
+      "https://www.threads.com/@yeon.make.things/post/DfoBNtPEzuD"
+    ]
+  },
+  {
+    "id": "latte-map-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "라떼맵",
+    "title": "단골 카페 가격을 받아 지도를 공개하고 사장님에게 동네 가격 비교를 제안했다",
+    "situation": "서울 개인 카페의 라테 가격을 비교하는 웹서비스다. 만든 사람이 먼저 아는 동네 가격을 넣고 공개했다.",
+    "action": "초기에는 단골 카페 가격 하나를 보태 달라고 부탁했다. 후속 글에는 모은 자료의 가격 차이를 요약하고, 가게 운영자가 자기 가게의 동네 가격 순위를 조회하는 링크를 달았다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 5일",
+        "stage": "promotion",
+        "title": "개인 카페의 가격을 지도에 넣고 참여를 요청했다",
+        "detail": "자주 가는 동네를 우선 채웠고, 이용자가 동네 카페와 가격을 직접 추가할 수 있다고 소개했다. 지도 링크는 답글에 달았다.",
+        "sources": [
+          [
+            "라떼맵 소개 글",
+            "https://www.threads.com/@arkly__/post/Dgjnj16k-lY"
+          ],
+          [
+            "지도 링크 답글",
+            "https://www.threads.com/@arkly__/post/DgjnoTXEwlX"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "모은 데이터를 가격 비교 글로 만들었다",
+        "detail": "카페 219곳을 확인해 지역별 평균과 메뉴 가격 차이를 소개했다. 사장님에게 동네 가격 비교 화면을 답글로 안내했다.",
+        "sources": [
+          [
+            "카페 가격 조사 후속 글",
+            "https://www.threads.com/@arkly__/post/DgpOf93k71D"
+          ],
+          [
+            "가게 가격 비교 링크",
+            "https://www.threads.com/@arkly__/post/DgpOf-rEzX3"
+          ]
+        ]
+      }
+    ],
+    "result": "첫 소개는 조회 169회·좋아요 9개·답글 13개였다. 카페 가격 데이터를 보여준 후속 글은 조회 395회·좋아요 2개·답글 1개였다.",
+    "period": "2026년 12월 5일 지도 소개부터 7일 가격 비교 글까지. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "동일 서비스의 소개 1개와 데이터 게시물 1개",
+    "scope": "조회와 반응은 확인 시점의 두 원문 숫자다. 219곳은 작성자가 확인했다고 밝힌 조사 대상이며 글을 보고 제출된 카페 수는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "지도 공개 글 조회",
+        "state": "reported",
+        "value": "169회"
+      },
+      {
+        "kind": "views",
+        "label": "가격 데이터 후속 글 조회",
+        "state": "reported",
+        "value": "395회"
+      },
+      {
+        "kind": "usage",
+        "label": "이용자의 카페 추가 건수",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "라떼맵 소개 글",
+      "https://www.threads.com/@arkly__/post/Dgjnj16k-lY"
+    ]
+  },
+  {
+    "id": "popoville-threads",
+    "area": "launch",
+    "category": "service",
+    "project": "포포빌",
+    "title": "3D 마을의 작은 장면을 보여주고 댓글로 필요한 기능을 물었다",
+    "situation": "택배를 기다리는 경험에 3D 마을을 더한 웹서비스다. 포포빌 계정은 마을 구경 링크를 여러 게시물의 답글로 안내했다.",
+    "action": "택배차를 찾아 인사할 수 있는 장면을 소개하고 다음 답글에 체험 링크를 붙였다. 이후 어떤 점이 불편했고 어떤 기능이 필요했는지 별도 게시물에서 물었다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "택배차를 직접 찾아볼 수 있다고 소개했다",
+        "detail": "마을을 돌아다니는 택배차 한 장면에 집중했다. 자기 답글에서 3D 마을로 가는 링크를 연결했다.",
+        "sources": [
+          [
+            "마을 속 택배차 소개",
+            "https://www.threads.com/@miraefu/post/DgomSJkDi2e"
+          ],
+          [
+            "3D 마을 체험 답글",
+            "https://www.threads.com/@miraefu/post/DgomUPnDq9K"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "사용해 본 사람이 불편한 점을 댓글에 쓰도록 요청했다",
+        "detail": "미리 정한 설문을 보내기보다 불편했던 점과 바라는 기능을 댓글로 적어 달라고 했다. 다음 답글에 체험 링크를 다시 달았다.",
+        "sources": [
+          [
+            "불편·요청 기능을 물은 글",
+            "https://www.threads.com/@miraefu/post/DgpPdkRFtGd"
+          ],
+          [
+            "웹서비스 방문 링크",
+            "https://www.threads.com/@miraefu/post/DgpPfGMFvql"
+          ]
+        ]
+      }
+    ],
+    "result": "택배차 소개는 조회 60회·좋아요 1개·답글 2개였다. 피드백 요청 글은 조회 12회·답글 1개였고, 작성자가 단 링크 답글이 확인된다.",
+    "period": "2026년 12월 7일 같은 날의 두 게시물. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "장면 소개 글과 테스트 피드백 요청 글 각 1개",
+    "scope": "피드백 요청 글의 답글 수에는 작성자의 링크가 포함된다. 서비스 방문 수와 받은 기능 제안 수는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "택배차 소개 글 조회",
+        "state": "reported",
+        "value": "60회"
+      },
+      {
+        "kind": "views",
+        "label": "피드백 요청 글 조회",
+        "state": "reported",
+        "value": "12회"
+      },
+      {
+        "kind": "acquisition",
+        "label": "원문을 통한 서비스 방문",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "마을 속 택배차 소개",
+      "https://www.threads.com/@miraefu/post/DgomSJkDi2e"
+    ]
+  },
+  {
+    "id": "calda-calendar-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "캘다",
+    "title": "꾸미는 달력을 소개한 뒤 일정·일기·사진 앱을 오가는 상황을 이야기했다",
+    "situation": "디자인과 개발을 맡은 작성자가 캘린더와 기록을 함께 남기는 iOS 앱을 만들었다.",
+    "action": "영문 소개 글에는 꾸밀 수 있는 화면과 일정·기록을 모으는 특징을 보여줬다. 후속 한국어 글에서는 하루를 기록하려고 앱 세 개를 오가는 장면을 먼저 쓰고 자기 답글에서 앱을 소개했다.",
+    "timeline": [
+      {
+        "date": "2026년 11월 2일",
+        "stage": "promotion",
+        "title": "영문으로 캘린더의 테마와 화면을 소개했다",
+        "detail": "일정과 기억을 한곳에 모으는 앱이라고 소개하고, 직접 꾸밀 수 있는 테마를 보여줬다. 이 글을 프로필에 고정했다.",
+        "sources": [
+          [
+            "캘다 영문 고정 글",
+            "https://www.threads.com/@calda.app/post/DfPiFfpEvxl"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 초",
+        "stage": "promotion",
+        "title": "일정을 보고 일기와 사진을 남길 때 앱을 오가는 문제로 시작했다",
+        "detail": "캘린더·일기·사진첩을 오가는 경험을 먼저 적고, 답글에서 기존 iPhone 일정에 사진과 글, 체크리스트 등을 붙이는 기능을 설명했다.",
+        "sources": [
+          [
+            "일상 문제로 시작한 글",
+            "https://www.threads.com/@calda.app/post/DgnBMZliYlv"
+          ],
+          [
+            "앱을 소개한 두 번째 글",
+            "https://www.threads.com/@calda.app/post/DgnBN8dCZKs"
+          ]
+        ]
+      }
+    ],
+    "result": "영문 고정 글은 조회 약 1,400회·좋아요 17개·답글 1개였다. 일상 문제로 시작한 한국어 글은 조회 497회·좋아요 9개·답글 6개였다.",
+    "period": "2026년 11월 2일~12월 초. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "영문 고정 글과 한국어 후속 글 각 1개",
+    "scope": "게시 시점, 언어, 고정 여부가 다른 게시물의 누적값이다. 이용자가 설치한 경로는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "영문 고정 글 조회",
+        "state": "reported",
+        "value": "약 1,400회"
+      },
+      {
+        "kind": "views",
+        "label": "한국어 후속 글 조회",
+        "state": "reported",
+        "value": "497회"
+      },
+      {
+        "kind": "download",
+        "label": "두 게시물 유입 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "캘다 영문 고정 글",
+      "https://www.threads.com/@calda.app/post/DfPiFfpEvxl"
+    ]
+  },
+  {
+    "id": "youngson-sales-threads",
+    "area": "launch",
+    "category": "service",
+    "project": "영업손자병법",
+    "title": "영업 미팅·가격 반론·첫 전화로 주제를 바꿔 무료 체험을 안내했다",
+    "situation": "거래처 미팅이나 전화에서 쓸 질문과 응답 예시를 모은 웹서비스다. 확인 당시 운영 계정의 팔로워는 0명이었다.",
+    "action": "각 게시물에서 한 가지 영업 순간을 꺼냈다. 미팅 준비, 가격 반론, 첫 전화라는 주제는 달랐지만 같은 무료 체험 경로로 연결했다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 6~7일",
+        "stage": "promotion",
+        "title": "거래처 미팅 5분 전 꺼내 볼 질문을 소개했다",
+        "detail": "미팅 준비에 드는 시간을 첫 문장에 보여주고, 상황별 질문과 대화를 끝맺는 문구가 있다고 알렸다.",
+        "sources": [
+          [
+            "미팅 준비 글",
+            "https://www.threads.com/@ysmanagerlee/post/Dgm9EFJiYqX"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 6~7일",
+        "stage": "promotion",
+        "title": "가격이 비싸다는 반론을 먼저 던졌다",
+        "detail": "상대가 가격이 비싸다고 말했을 때 어떻게 답할지 묻고, 응답 예시를 체험해 본 뒤 의견을 남겨 달라고 했다.",
+        "sources": [
+          [
+            "가격 반론 글",
+            "https://www.threads.com/@ysmanagerlee/post/DgoERjlE-5_"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "신규 거래처에 첫 전화를 걸 때 쓸 말로 주제를 바꿨다",
+        "detail": "업종별 첫 통화 문구와 후속 연락 타이밍을 언급했다. 앞선 글과 동일한 체험 화면으로 연결했다.",
+        "sources": [
+          [
+            "첫 전화 글",
+            "https://www.threads.com/@ysmanagerlee/post/DgpQNhnCaln"
+          ]
+        ]
+      }
+    ],
+    "result": "미팅 준비 글은 조회 4회, 가격 반론은 3회, 첫 전화는 2회였다. 세 원문 모두 확인 시점에 아직 답글이 없다고 표시됐다.",
+    "period": "2026년 12월 6~7일. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "같은 무료 체험 페이지를 연결한 게시물 3개",
+    "scope": "게시 후 경과 시간이 서로 다른 시점의 공개 반응이다. 좋아요에 수치가 표시되지 않았고, 무료 체험을 실제로 시작한 사람 수는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "미팅 준비 글 조회",
+        "state": "reported",
+        "value": "4회"
+      },
+      {
+        "kind": "views",
+        "label": "가격 반론 글 조회",
+        "state": "reported",
+        "value": "3회"
+      },
+      {
+        "kind": "views",
+        "label": "첫 전화 글 조회",
+        "state": "reported",
+        "value": "2회"
+      },
+      {
+        "kind": "signup",
+        "label": "게시물 유입 무료 체험 시작",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "미팅 준비 글",
+      "https://www.threads.com/@ysmanagerlee/post/Dgm9EFJiYqX"
+    ]
+  },
+  {
+    "id": "geulit-studio-threads",
+    "area": "launch",
+    "category": "service",
+    "project": "글잇",
+    "title": "릴레이 소설 방식을 소개하고 다른 웹앱 제작자와 피드백을 교환하려 했다",
+    "situation": "지운스튜디오가 여러 사람이 300자씩 이어 쓰는 웹서비스를 출시하고 Threads에서 사용자를 모았다.",
+    "action": "초기 소개에서 첫 문장이 다른 사람을 거쳐 소설로 이어지는 흐름을 설명했다. 후속 글에서 웹 출시 후 홍보가 어려웠다고 공개하고 다른 개발자의 앱도 함께 소개해 달라고 요청했다.",
+    "timeline": [
+      {
+        "date": "2026년 10월 20일",
+        "stage": "promotion",
+        "title": "한 문장으로 참여하는 릴레이 소설을 소개했다",
+        "detail": "혼자 긴 글을 끝내는 부담을 꺼내고, 한 번에 300자만 써도 다른 작성자가 이야기를 이어갈 수 있다고 소개했다.",
+        "sources": [
+          [
+            "글잇 첫 소개 글",
+            "https://www.threads.com/@jiunstudio_official/post/DetjSwikvWu"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 10월 29일",
+        "stage": "promotion",
+        "title": "앱스토어 출시를 고민하며 웹앱 피드백을 부탁했다",
+        "detail": "다른 제작자에게 앱을 소개해 달라고 물었고, 자기 답글에 앞서 올린 글잇 소개 게시물을 다시 연결했다.",
+        "sources": [
+          [
+            "웹 출시 후 피드백 요청",
+            "https://www.threads.com/@jiunstudio_official/post/DfC6gXsEvRr"
+          ],
+          [
+            "글잇 소개를 다시 이어 붙인 답글",
+            "https://www.threads.com/@jiunstudio_official/post/DfC6oIUkpxM"
+          ]
+        ]
+      }
+    ],
+    "result": "초기 소개는 조회 약 1,500회·좋아요 39개·답글 31개였다. 개발자에게 의견을 물은 후속 글은 조회 약 1,700회·좋아요 62개·답글 91개였다.",
+    "period": "2026년 10월 20~29일. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "초기 소개와 제작자 대상 후속 글 각 1개",
+    "scope": "후속 글은 제작자끼리 자기 앱을 소개해 달라고 요청했다. 답글 수는 글잇 이용자 수나 글잇에 대한 피드백 수로 집계할 수 없다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "글잇 첫 소개 조회",
+        "state": "reported",
+        "value": "약 1,500회"
+      },
+      {
+        "kind": "views",
+        "label": "피드백 요청 글 조회",
+        "state": "reported",
+        "value": "약 1,700회"
+      },
+      {
+        "kind": "signup",
+        "label": "게시물 유입 가입",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "글잇 첫 소개 글",
+      "https://www.threads.com/@jiunstudio_official/post/DetjSwikvWu"
+    ]
+  },
+  {
+    "id": "hangang-walk-threads",
+    "area": "launch",
+    "category": "creator",
+    "project": "한강산책",
+    "title": "한강을 걷는 일상에서 시작해 친구와 할 활동을 댓글로 물었다",
+    "situation": "실제 한강공원을 바탕으로 멀리 있는 친구와 함께 걸을 수 있는 3D 서비스다.",
+    "action": "게시물 첫 문장에서 쉬어가고 싶을 때 무엇을 하는지 묻고, 만든 사람의 한강 산책 경험을 제품으로 연결했다. 친구를 초대해 할 수 있는 활동을 소개하고 다음 활동을 제안해 달라고 요청했다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "휴식에 관한 질문에 한강산책 링크를 붙였다",
+        "detail": "여의도·반포·뚝섬 등을 방문하고 친구와 아바타로 함께 걷거나 라면을 조리할 수 있다고 설명했다. 멀리 사는 친구와 무엇을 하고 싶은지 물었다.",
+        "sources": [
+          [
+            "한강산책 체험과 활동 제안 글",
+            "https://www.threads.com/@_slqsj/post/DgpNCWtkWb_"
+          ]
+        ]
+      }
+    ],
+    "result": "확인 시 조회 6회·좋아요 2개·답글 1개였다. 이용자 초대나 서비스 방문 수는 원문에서 공개되지 않았다.",
+    "period": "2026년 12월 7일 게시 당일. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "체험 링크가 있는 홍보 글 1개",
+    "scope": "검색 당일 올라온 게시물의 초기 공개 반응이다. 같은 제품으로 확인할 수 있는 다른 홍보 글은 연결되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "한강산책 체험 안내 조회",
+        "state": "reported",
+        "value": "6회"
+      },
+      {
+        "kind": "acquisition",
+        "label": "게시물 유입 서비스 방문",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "한강산책 체험과 활동 제안 글",
+      "https://www.threads.com/@_slqsj/post/DgpNCWtkWb_"
+    ]
+  },
+  {
+    "id": "textoven-launch-threads",
+    "area": "launch",
+    "category": "creator",
+    "project": "옛글화덕",
+    "title": "독서 모임에 부담을 느끼는 사람을 부르고 프로필 웹 링크를 안내했다",
+    "situation": "인문학과 독서를 주제로 한 웹 공간이다. 계정의 화자인 두더지 캐릭터로 글을 올렸고 확인 당시 팔로워는 8명이었다.",
+    "action": "독서 기록과 독서 모임을 부담스럽게 느끼는 독자를 구체적으로 불렀다. 실제 초대 글에서는 모바일과 PC에서 이용할 수 있다고 설명하고 사이트를 검색하거나 프로필 링크로 방문하는 방법을 안내했다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 초",
+        "stage": "promotion",
+        "title": "어떤 독자에게 글이 닿으면 좋을지 적고 고정했다",
+        "detail": "책은 좋아하지만 기록은 귀찮은 사람, 혼자 읽기는 좋은데 모임에 참여하기는 부담스러운 사람 등, 만나고 싶은 독자를 사례로 나열했다.",
+        "sources": [
+          [
+            "독서 취향과 고민으로 독자를 부른 고정 글",
+            "https://www.threads.com/@textoven.keeper/post/DgnvzLAk8ht"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "별도 설치 없이 웹에서 방문하는 방법을 안내했다",
+        "detail": "모바일과 PC 모두 이용 가능하다고 적었다. 옛글화덕을 검색하거나 프로필 링크에서 바로 방문하라고 안내했다.",
+        "sources": [
+          [
+            "웹 방문 방법을 안내한 글",
+            "https://www.threads.com/@textoven.keeper/post/DgoQR7ElN_9"
+          ]
+        ]
+      }
+    ],
+    "result": "고정 글은 조회 109회·좋아요 1개였고 답글 수는 표시되지 않았다. 웹 방문 방법을 안내한 게시물 상세에는 조회 23회가 표시됐다.",
+    "period": "2026년 12월 초 고정 글과 12월 7일 안내. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "고정 글과 별도 방문 안내 글 각 1개",
+    "scope": "게시물 화면에서 확인한 수치다. 웹 방문을 안내한 글은 여러 글이 이어진 대화의 일부이며, 서비스 방문 수는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "독자 소개 고정 글 조회",
+        "state": "reported",
+        "value": "109회"
+      },
+      {
+        "kind": "views",
+        "label": "웹 방문 방법을 안내한 글 조회",
+        "state": "reported",
+        "value": "23회"
+      },
+      {
+        "kind": "acquisition",
+        "label": "링크로 유입된 웹 방문",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "독서 취향과 고민으로 독자를 부른 고정 글",
+      "https://www.threads.com/@textoven.keeper/post/DgnvzLAk8ht"
+    ]
+  },
+  {
+    "id": "pickle-campaign-threads",
+    "area": "launch",
+    "category": "service",
+    "project": "피클리",
+    "title": "체험단 공고를 연말까지 무료로 열고 사장님 입장에서 다시 설명했다",
+    "situation": "사장님이 체험단 공고를 직접 등록하고 블로거가 지원하는 서비스다.",
+    "action": "연말까지 블로그 체험단 공고 등록을 무료로 열었다고 안내했다. 같은 날 두 번째 글에서는 대행사를 거치는 비용과 체험단 운영의 번거로움에서 이야기를 시작했다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "무료 기간과 이용 조건을 먼저 알렸다",
+        "detail": "12월 31일까지 블로그 체험단 공고 등록이 무료라고 적고, 매장이나 제품을 알리고 싶은 사장님에게 공고를 하나 올려보라고 제안했다.",
+        "sources": [
+          [
+            "연말 공고 등록 무료 안내",
+            "https://www.threads.com/@willylovesfriedchiken/post/DgpJx-VEvmq"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 7일",
+        "stage": "promotion",
+        "title": "사장님이 직접 체험단을 모집하게 된 이유를 적었다",
+        "detail": "대행사를 끼고 비용을 쓰는 상황을 첫머리에 놓고, 공고를 직접 올리면 블로거가 신청하는 구조를 설명했다. 댓글을 달면 직접 답하겠다고 했다.",
+        "sources": [
+          [
+            "사장님의 문제로 시작한 홍보 글",
+            "https://www.threads.com/@willylovesfriedchiken/post/DgpQZU8Eibp"
+          ]
+        ]
+      }
+    ],
+    "result": "무료 안내 글은 조회 24회, 비용 문제로 시작한 후속 글은 조회 5회였다. 두 원문에서 확인 당시 좋아요·답글 수는 표시되지 않았다.",
+    "period": "2026년 12월 7일 같은 날의 첫 확인. 공개 반응은 2026년 12월 7일 저녁 확인",
+    "denominator": "연말 무료 안내와 사장님 문제를 설명한 글 각 1개",
+    "scope": "같은 날 서로 다른 시간에 쓴 두 글의 초기 반응이다. 공고 등록과 구매 결과는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "무료 기간을 알린 글 조회",
+        "state": "reported",
+        "value": "24회"
+      },
+      {
+        "kind": "views",
+        "label": "사장님 문제로 시작한 글 조회",
+        "state": "reported",
+        "value": "5회"
+      },
+      {
+        "kind": "usage",
+        "label": "홍보 글을 보고 등록한 공고",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "연말 공고 등록 무료 안내",
+      "https://www.threads.com/@willylovesfriedchiken/post/DgpJx-VEvmq"
+    ]
+  },
+  {
     "id": "diete-gonggu-promotion",
     "area": "launch",
     "category": "team",
@@ -855,10 +1683,10 @@
       }
     ],
     "takeaway": "기능 업데이트를 쓸 때는 한 화면과 사용 상황을 보여주고, 홍보 자체가 막혔다면 어떤 시도를 했는지와 막힌 지점을 적어 질문할 수 있다.",
-    "result": "12월 7일 확인 시 디데이 기능 영상 글 조회는 37회, 초기 사용자 모집을 물은 글은 499회였다. 후자에는 스토어 검색 최적화와 반복 사용자를 먼저 찾으라는 조언이 달렸다.",
+    "result": "12월 7일 확인 시 디데이 기능 영상 글 조회는 37회였다. 같은 날 저녁 다시 확인한 초기 사용자 모집 글은 조회 576회·좋아요 23개·답글 38개였다. 스토어 검색 최적화와 반복 사용자를 먼저 찾으라는 조언이 달렸다.",
     "period": "2026년 12월 5~7일 한국 시간에 올라온 게시물·답글, 조회는 12월 7일 확인",
     "denominator": "동일 계정의 기능 영상 글과 사용자 모집 질문 글 각 1개",
-    "scope": "두 글의 조회 시점은 같지만 노출 경로나 주제가 달라 형식만의 효과를 알 수 없다. 사용자 모집 질문에 달린 답변은 조언이며, 실행 결과나 다운로드는 공개되지 않았다.",
+    "scope": "두 글의 수치는 12월 7일 같은 날에 각각 확인한 누적 조회다. 노출 경로와 주제가 다르다. 사용자 모집 질문에 달린 답변은 조언이며, 실행 결과나 다운로드는 공개되지 않았다.",
     "metrics": [
       {
         "kind": "views",
@@ -870,7 +1698,7 @@
         "kind": "views",
         "label": "첫 사용자 모집 질문 글",
         "state": "reported",
-        "value": "499회"
+        "value": "576회"
       },
       {
         "kind": "download",
