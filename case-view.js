@@ -11,9 +11,9 @@ function caseSourceLabel(item) {
   return item.community ? '개인 사례' : '공개 사례';
 }
 
-function caseMetadata(item, { compact = false } = {}) {
+function caseMetadata(item) {
   const value = item.community ? item.tool : item.project;
-  const label = item.community ? '사용 환경 ' : compact ? '' : '저장소 ';
+  const label = item.community ? '사용 환경 ' : '';
   return value ? `<p class="metadata">${label}${text(value)}</p>` : '';
 }
 

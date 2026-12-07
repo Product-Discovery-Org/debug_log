@@ -73,7 +73,7 @@ function card(item, route) {
         </div>
         <div class="card-heading">
           <h3>${text(item.title)}</h3>
-          ${caseMetadata(item, { compact: true })}
+          ${caseMetadata(item)}
         </div>
         <div class="card-body">
           <p class="card-summary">${text(cardExcerpt(snippet))}</p>
