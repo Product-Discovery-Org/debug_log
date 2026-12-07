@@ -614,6 +614,15 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
   .promotion-search-panel .quick-search { gap: 7px; margin-top: 9px; }
   .promotion-search-panel .quick-search button { padding-inline: 8px; font-size: .8rem; }
 }
+@media (max-width: 380px) {
+  .promotion-search-panel { padding-inline: 12px; }
+  .promotion-search-panel .search { gap: 6px; padding-inline-start: 10px; }
+  .promotion-search-panel .quick-search button { justify-content: center; padding-inline: 6px; text-align: center; }
+  .promotion-search-panel .quick-search button::after { display: none; }
+}
+@media (max-width: 300px) {
+  .promotion-search-panel .quick-search { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 900px) {
   .explore-page[data-area='launch'] .case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -53,9 +53,9 @@ const areaCopy = {
     resultsTitle: '홍보 사례 탐색',
     image: 'images/promotion-hero.jpg',
     intro: '첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.',
-    placeholder: '예. 글을 올렸는데 댓글이 없어요',
+    placeholder: '상황을 적어보세요',
     queryLabel: '홍보 고민, 방식 또는 서비스 검색',
-    quick: ['첫 홍보 글이 막혀요', '댓글이 안 달려요', '팔로워가 적어요', '조회는 나오는데 설치가 안 돼요'],
+    quick: ['첫 글이 막혀요', '댓글이 안 달려요', '팔로워가 적어요', '설치로 안 이어져요'],
     guide: '',
   },
 };
