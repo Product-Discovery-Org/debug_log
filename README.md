@@ -12,7 +12,7 @@ Python 3.12 이상에서 `python3 serve.py`를 실행한 뒤 `http://127.0.0.1:1
 
 ## 운영 배포
 
-기존 Vercel `debug-log` 프로젝트는 정적 화면과 Python API를 배포합니다. GitHub의 `main`을 통한 기존 운영 배포를 사용하거나 프로젝트가 이미 연결된 환경에서 `vercel deploy --prod`를 사용합니다. 새 프로젝트나 새 데이터베이스는 필요하지 않습니다.
+기존 Vercel `debug-log` 프로젝트는 정적 화면과 Python API를 배포합니다. 검증한 릴리스 커밋의 파일을 배포합니다. 기존 프로젝트가 연결된 CLI에서는 `vercel deploy --prod`를 사용하고, API로 배포할 때는 기존 프로젝트 ID와 production 대상을 명시합니다. 새 프로젝트나 새 데이터베이스는 필요하지 않습니다.
 
 기존 서버 변수는 `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `CRON_SECRET`, `DEBUGLOG_REVIEW_TOKEN`, `OPENAI_API_KEY`입니다. GitHub 조회에 필요하면 `CASEBOOK_GITHUB_TOKEN`(공개 저장소 읽기 전용)을 사용합니다. 기존 기본 스키마를 처음 준비할 때만 해당 DB 환경에서 `python3 production_store.py`를 실행합니다. 이 변경의 외부 후보 테이블은 첫 수집 시 기존 Turso에 추가됩니다. 그 전에도 기존 사례와 초기 편집 사례를 읽을 수 있고, 대기 목록은 비어 있습니다.
 

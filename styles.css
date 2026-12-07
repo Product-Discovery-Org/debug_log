@@ -351,6 +351,7 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .measurement-context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; border-top: 1px solid var(--line); padding-top: 10px; }
 .measurement-context dt { font-size: .86rem; color: var(--muted); font-weight: 700; }
 .measurement-context dd { overflow-wrap: anywhere; }
+.result-proof .measurement-context { margin-top: 10px; }
 .review-candidate { margin-top: 10px; }
 .review-metric { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 10px; }
 .review-metric .button-muted { justify-self: start; }

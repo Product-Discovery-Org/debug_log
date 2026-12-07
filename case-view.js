@@ -81,11 +81,19 @@ function caseDetailContent(item) {
         <section class="story-section story-evidence result-proof">
           <h2>어디까지 확인했나</h2>
           ${caseVerification(item)}
+          ${measurementContext(item, '별도 기록 없음')}
         </section>
       </div>
       <section class="story-section story-limit"><h2>남은 문제</h2><p>${text(item.limit)}</p>${item.followUp ? sourceLink(item.followUp) : sectionSources(item.sourcesBySection?.remaining)}</section>
       ${aside}
     </article>`;
+}
+
+function measurementContext(item, missing) {
+  return `<dl class="measurement-context">
+    <div><dt>측정 기간</dt><dd>${text(item.period || missing)}</dd></div>
+    <div><dt>집계 대상·모수</dt><dd>${text(item.denominator || missing)}</dd></div>
+  </dl>`;
 }
 
 function explorationDetail(item) {
@@ -106,10 +114,7 @@ function explorationDetail(item) {
           ${item.metrics.map(metric => `<div class="metric-row"><dt><span class="metric-kind">${text(metricKinds[metric.kind])}</span><span>${text(metric.label)}</span></dt>
             <dd><strong class="metric-tag metric-${metric.state}">${text(metricValue(metric))}</strong></dd></div>`).join('')}
         </dl>
-        <dl class="measurement-context">
-          <div><dt>측정 기간</dt><dd>${text(item.period)}</dd></div>
-          <div><dt>집계 대상·모수</dt><dd>${text(item.denominator)}</dd></div>
-        </dl>
+        ${measurementContext(item)}
       </section>
       <section class="story-section story-limit"><h2>어디까지 확인했나</h2><p>${text(item.scope)}</p></section>
       <section class="sources"><h2>원문</h2>${sourceLink(item.source)}${sectionSources(item.references)}</section>
