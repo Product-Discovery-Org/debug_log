@@ -10,7 +10,6 @@ const categorySelect = document.querySelector('#category');
 const sourceFilters = document.querySelector('#source-filters');
 const quickSearch = document.querySelector('#quick-search');
 const empty = document.querySelector('#empty');
-const launchTopics = document.querySelector('#launch-topics');
 const launchTopicsByKey = {
   first: item => /첫\s*(?:홍보|공개|소개|편|글)|출시\s*(?:알림|소식|직후)/u.test(
     [item.title, item.action, ...(item.timeline ?? []).map(step => step.title)].join(' '),
@@ -326,7 +325,6 @@ function renderArea(area) {
   document.querySelector('#hero-search').hidden = isLaunch;
   document.querySelector('#results-search').hidden = !isLaunch;
   document.querySelector(isLaunch ? '#results-search' : '#hero-search').prepend(form);
-  launchTopics.hidden = !isLaunch;
   document.querySelector('#category-control').hidden = isLaunch;
   const writeAction = document.querySelector('#write-action');
   writeAction.textContent = isLaunch ? '내 홍보 사례 올리기' : '내 사례 쓰기';
@@ -376,9 +374,6 @@ function render() {
     if (previousHash !== location.hash || changedArea) queryInput.value = route.query;
     statusSelect.value = route.status;
     categorySelect.value = route.category;
-    launchTopics.querySelectorAll('[data-query]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.query === route.query));
-    });
     quickSearch.querySelectorAll('[data-query]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.query === route.query));
     });
@@ -451,11 +446,6 @@ sourceFilters.addEventListener('click', event => {
 
 statusSelect.addEventListener('change', () => updateList());
 categorySelect.addEventListener('change', () => updateList());
-
-launchTopics.addEventListener('click', event => {
-  const button = event.target.closest('[data-query]');
-  if (button) updateList({ query: button.dataset.query });
-});
 
 document.querySelector('#browse-launch').addEventListener('click', () => {
   resultsTitle.focus({ preventScroll: true });

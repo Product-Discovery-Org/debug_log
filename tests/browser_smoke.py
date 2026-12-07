@@ -156,10 +156,10 @@ def explore(page, base):
     expect(memory.get_by_text("실제로 한 일", exact=True)).to_be_visible()
     expect(memory.get_by_text("관측 결과", exact=True)).to_be_visible()
     expect(memory.get_by_text("10건 / 전체 45건")).to_be_visible()
-    page.get_by_role("button", name="유입·전환 기록").click()
-    expect(page.get_by_role("button", name="유입·전환 기록")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".result-bar").get_by_role("button")).to_have_text(["전체 사례", "직접 등록", "수집 사례"])
+    page.locator("#query").fill("유입·전환 기록")
+    page.get_by_role("button", name="검색", exact=True).click()
     expect(page.locator("#case-list .case-card").filter(has_text="VividLife")).to_have_count(0)
-    page.get_by_role("button", name="전체", exact=True).click()
     expect(page.locator("#category")).to_be_hidden()
     expect(page.locator("#results select:visible")).to_have_count(0)
     for query, expected in (
