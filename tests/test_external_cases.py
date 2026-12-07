@@ -1,11 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from io import BytesIO
 import json
 from pathlib import Path
 import sqlite3
 from threading import Lock
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import escape
 
 from case_moderation import add_launch_source, public_cases, remove_case
@@ -14,6 +17,7 @@ import external_cases as external
 import github_cases
 import launch_timeline
 import production_store
+import threads_search
 
 
 NOW = datetime(2026, 12, 7, 9, tzinfo=external.SEOUL)
@@ -150,6 +154,79 @@ class ExternalCasesTests(unittest.TestCase):
             results = list(pool.map(lambda _: self.run_feed(("동시 수집", URL)), range(3)))
         self.assertEqual(sum(record["alreadyRun"] for record in results), 2)
         self.assertEqual(sum(record["queued"] for record in results), 1)
+
+    def test_threads_uses_official_recent_search_and_keeps_token_out_of_url(self):
+        response = BytesIO(b'{"data":[{"permalink":"https://www.threads.com/@tiny.maker/post/a"}]}')
+        with patch.object(threads_search, "build_opener") as opener:
+            opener.return_value.open.return_value = response
+            posts = threads_search.fetch_keyword("1인개발", "fixture-token", 1796500000)
+        self.assertEqual(len(posts), 1)
+        request = opener.return_value.open.call_args.args[0]
+        url = urlsplit(request.full_url)
+        self.assertEqual((url.netloc, url.path), ("graph.threads.com", "/v1.0/keyword_search"))
+        fields = parse_qs(url.query)
+        self.assertEqual(fields["search_type"], ["RECENT"])
+        self.assertEqual(fields["q"], ["1인개발"])
+        self.assertNotIn("access_token", fields)
+        self.assertEqual(request.get_header("Authorization"), "Bearer fixture-token")
+
+    def test_threads_no_token_then_permission_failure_and_retry(self):
+        with patch.dict("os.environ", {"THREADS_ACCESS_TOKEN": ""}):
+            self.assertEqual(threads_search.run_daily(now=NOW)["status"], "not_configured")
+        self.assertEqual(self.execute("SELECT day FROM crawl_runs"), [])
+        error = HTTPError(threads_search.ENDPOINT, 400, "", {}, BytesIO(b'{"error":{"code":190}}'))
+        with patch.dict("os.environ", {"THREADS_ACCESS_TOKEN": "fixture-token"}):
+            with patch.object(threads_search, "build_opener") as opener:
+                opener.return_value.open.side_effect = error
+                self.assertEqual(threads_search.run_daily(now=NOW)["status"], "auth_required")
+            self.assertEqual(self.execute("SELECT day FROM crawl_runs"), [])
+            completed = threads_search.run_daily(lambda *_: [], now=NOW)
+            self.assertEqual(completed, {"status": "ok", "queued": 0, "queriesSucceeded": 4})
+            self.assertEqual(threads_search.run_daily(now=NOW)["status"], "already_run")
+
+    def test_threads_small_accounts_review_dedup_and_partial_errors(self):
+        original = "https://www.threads.com/@tiny.maker/post/small"
+        seed = "https://www.threads.com/@everynoti.app/post/DgkqhcIk3DG"
+
+        def fetch(keyword, _token, _since):
+            if keyword == "앱 출시":
+                raise threads_search.SearchError("unavailable")
+            return [
+                {"permalink": original, "follower_count": 12, "text": "수집하면 안 되는 게시물 본문"},
+                {"permalink": "https://threads.net/@old.handle/post/small?x=1"},
+                {"permalink": seed},
+                {"permalink": "https://example.com/@fake/post/small"},
+                *({"permalink": f"https://www.threads.com/@busy.maker/post/busy{i}"} for i in range(6)),
+            ]
+
+        with patch.dict("os.environ", {"THREADS_ACCESS_TOKEN": "fixture-token"}):
+            result = threads_search.run_daily(fetch, now=NOW)
+            self.assertEqual(result, {"status": "partial", "queued": 3, "queriesSucceeded": 3})
+            candidate = next(item for item in external.pending_cases() if item["source"][1] == original)
+            self.assertEqual(candidate["source"][0], "Threads 공식 검색")
+            self.assertEqual(candidate["title"], "@tiny.maker · 1인개발")
+            self.assertNotIn("본문", str(external.pending_cases()))
+            self.assertFalse(any(item["id"] == candidate["id"] for item in public_cases()))
+            external.review_candidate(candidate["id"], "reject", {})
+            self.assertEqual(threads_search.run_daily(
+                lambda *_: [{"permalink": original}], now=NOW + timedelta(days=1),
+            )["queued"], 0)
+
+    def test_threads_candidate_disappears_when_attached_to_existing_project(self):
+        url = "https://www.threads.com/@tiny.maker/post/attachment"
+        with patch.dict("os.environ", {"THREADS_ACCESS_TOKEN": "fixture-token"}):
+            self.assertEqual(threads_search.run_daily(lambda *_: [{"permalink": url}], now=NOW)["queued"], 1)
+        case = "everynoti-threads"
+        add_launch_source(case, {
+            "step": step("promotion", "2026-11-20", url), "sourceChecked": True,
+        })
+        self.assertEqual(external.pending_cases(), [])
+
+    def test_threads_manual_and_scheduled_runs_share_the_daily_lock(self):
+        with patch.dict("os.environ", {"THREADS_ACCESS_TOKEN": "fixture-token"}):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(lambda _: threads_search.run_daily(lambda *_: [], now=NOW), range(2)))
+        self.assertCountEqual([result["status"] for result in results], ["ok", "already_run"])
 
     def test_atom_and_mixed_blog_feed(self):
         atom, blog = external.FEEDS[3:]

@@ -18,7 +18,7 @@ Python 3.12 이상에서 `python3 serve.py`를 실행한 뒤 `http://127.0.0.1:1
 
 ## 수집과 운영자 검토
 
-Vercel Cron의 기존 `/api/crawl`은 매일 한국 시간 오전 9시에 두 경로를 독립 실행합니다.
+Vercel Cron의 기존 `/api/crawl`은 매일 한국 시간 오전 9시에 세 수집 경로를 독립 실행합니다.
 
 1. **기존 GitHub 수집**은 지정한 공개 저장소의 이슈·PR을 조회하고 최대 5건까지 근거를 저장합니다. `gpt-4.1-mini`로 만든 초안은 기존 근거·게시 규칙을 그대로 따릅니다.
 2. **외부 공개 피드**는 다음 RSS·Atom 피드의 제목과 원문 링크를 수집합니다. 허용 목록 및 링크 규칙은 `external_cases.py`에 있습니다.
@@ -35,10 +35,20 @@ Vercel Cron의 기존 `/api/crawl`은 매일 한국 시간 오전 9시에 두 �
 
 `/review.html`에서 기존 운영자 접근 키로 **외부 사례 검토 대기**를 엽니다. 블로그 후보를 검토하거나 **원문 링크로 새 프로젝트 작성**을 열어 시작할 수 있습니다. 출시·홍보 편집 폼에서 **과정 추가**를 눌러 개발·출시·홍보 단계와 실제로 한 행동, 게시일, 원문 주소를 입력합니다. 이후 원문을 찾으면 **게시된 사례** 목록에서 해당 프로젝트를 열고 **과정에 원문 추가**를 사용합니다. 공개 상세는 블로그, Threads, Instagram 게시물·릴스 원문을 같은 사례에 날짜순으로 표시합니다.
 
-등록은 원문 주소와 검토한 행동을 저장합니다. 브라우저의 계정·쿠키나 소셜 API 토큰을 요구하지 않으며 서버에서 소셜 원문을 내려받지 않습니다. 수치가 공개되지 않았으면 미공개, 효과를 검증할 수 없으면 미확인으로 남깁니다. **검토 완료 및 공개**를 누른 사례만 게시합니다. 관련 없는 후보는 제외할 수 있고, 게시된 사례를 삭제해도 수집으로 복원되지 않습니다.
+원문 링크 직접 등록에는 Threads 계정이나 API 토큰이 필요 없습니다. 수치가 공개되지 않았으면 미공개, 효과를 검증할 수 없으면 미확인으로 남깁니다. **검토 완료 및 공개**를 누른 사례만 게시합니다. 관련 없는 후보는 제외할 수 있고, 게시된 사례를 삭제해도 수집으로 복원되지 않습니다.
+
+### Threads 공식 검색
+
+`THREADS_ACCESS_TOKEN`이 설정된 운영 환경에서 Meta의 [키워드 검색 API](https://developers.facebook.com/documentation/threads/keyword-search)를 사용합니다. `1인개발`, `1인 개발`, `앱 출시`, `베타 모집`을 최근 3일 범위에서 최신순으로 검색합니다. 실행당 최대 4요청과 후보 최대 20건을 처리하고 한 작성자의 후보는 최대 2건만 넣습니다. 팔로워 수나 계정 게시물 목록 API는 사용하지 않습니다. 운영자 검토 대기에 원문 URL과 작성자·검색어를 표시하고 게시물 본문이나 이미지는 복사하지 않습니다. 개인 브라우저 세션과 쿠키는 사용하지 않습니다.
+
+1. [Meta 개발자 대시보드](https://developers.facebook.com/apps/)에서 디버그로그 앱을 만들고 [Access the Threads API](https://developers.facebook.com/documentation/threads/get-started/create-an-app) 사용 사례를 추가합니다. 개인 프로필 대신 프로젝트 운영용 Threads 프로필을 인증합니다. 개발 단계에서 필요하면 해당 프로필을 앱 테스트 역할에 추가합니다.
+2. Meta가 요구하는 앱 설정과 사업 확인을 완료하고, [App Review](https://developers.facebook.com/docs/resp-plat-initiatives/app-review/introduction/)에서 `threads_keyword_search`의 공개 검색 사용을 요청합니다. API 호출에 기본 권한 `threads_basic`도 필요합니다. 심사 설명에는 “운영자가 개발 사례 후보의 원문 링크를 찾고 확인합니다. 공개 사이트에는 운영자가 작성한 사례와 원문 링크가 표시됩니다”라고 적습니다. **Threads 후보 가져오기**에서 검색하고 결과를 검토하는 화면을 기록합니다. 승인 전 테스트 결과는 인증한 프로필이 직접 게시한 글로 제한됩니다. 심사 테스트에는 운영자 접근 키 대신 분리된 테스트 환경의 접근 수단을 사용합니다.
+3. 운영 프로필의 [Threads 장기 사용자 토큰](https://developers.facebook.com/documentation/threads/get-started/long-lived-tokens)을 발급합니다. Vercel의 `debug-log` 프로젝트에서 Production 서버 비밀 `THREADS_ACCESS_TOKEN`으로 직접 저장하고 다시 배포합니다. 이후 `/review.html`의 **Threads 후보 가져오기**로 실행하고 다른 작성자의 후보가 들어오는지 확인합니다. 이 버튼과 정기 수집은 같은 한국 시간 기준 일일 실행 기록을 공유합니다.
+
+장기 토큰은 60일 유효하며, 만료 전 갱신한 값으로 Vercel 비밀을 교체하고 다시 배포합니다. 토큰 값과 앱 시크릿은 코드, 브라우저 화면, 로그에 기록하지 않습니다. 토큰 미설정, 권한 오류, 한도 오류가 발생해도 블로그와 GitHub 수집은 계속 동작합니다.
 
 ## 검증
 
-- `python3 -m unittest discover -s tests` — 두 수집 경로, 상한·허용 출처, 중복 제거, 부분 실패, 외부 검토 및 삭제를 검증합니다.
+- `python3 -m unittest discover -s tests` — 수집 경로, 상한·허용 출처, 중복 제거, 부분 실패, 외부 검토 및 삭제를 검증합니다.
 - `python3 external_cases.py --check` — 다섯 공개 피드의 연결·파싱을 확인합니다. 저장하거나 게시하지 않습니다.
 - Playwright와 Chromium이 설치된 환경에서 `python3 tests/browser_smoke.py` — 임시 SQLite로 두 탐색 영역, 기존 상세 경로, 검색·작성, 운영자 검토·삭제를 브라우저에서 검증합니다. `--base-url https://debug-log-phi.vercel.app`을 붙이면 운영에서는 읽기 검증만 합니다.

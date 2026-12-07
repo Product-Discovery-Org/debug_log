@@ -25,6 +25,7 @@ from api import community_endpoint, crawl, review
 import external_cases
 import github_cases
 import production_store
+import threads_search
 from test_external_cases import rss, URL
 
 
@@ -76,12 +77,21 @@ def local_fixture():
 
         for module in (production_store, github_cases):
             cleanup.enter_context(patch.object(module, "execute", execute))
-        cleanup.enter_context(patch.dict(os.environ, {"DEBUGLOG_REVIEW_TOKEN": TOKEN, "CRON_SECRET": TOKEN}))
+        cleanup.enter_context(patch.dict(os.environ, {
+            "DEBUGLOG_REVIEW_TOKEN": TOKEN, "CRON_SECRET": TOKEN, "THREADS_ACCESS_TOKEN": "",
+        }))
         cleanup.enter_context(patch.object(github_cases, "candidates", return_value=[]))
         fake_feed = lambda url: rss(("검토 대기 출시 기록", URL)) if url == external_cases.FEEDS[0].url else rss()
         cleanup.enter_context(patch.object(crawl, "run_external", lambda: external_cases.run_daily(
             fake_feed, now=datetime(2026, 12, 7, 9, tzinfo=external_cases.SEOUL),
         )))
+        def collect_threads():
+            return threads_search.run_daily(
+                lambda *_: [{"permalink": "https://www.threads.com/@tiny.maker/post/test"}],
+                now=datetime(2026, 12, 7, 9, tzinfo=external_cases.SEOUL),
+            )
+        for module in (crawl, review):
+            cleanup.enter_context(patch.object(module, "run_threads", collect_threads))
         server = cleanup.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), partial(Fixture, directory=ROOT)))
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -157,6 +167,7 @@ def manage_and_write(page, base):
     assert response.ok, response.text()
     assert response.json()["external"]["queued"] == 1
     assert response.json()["collected"] == 0
+    assert response.json()["threads"]["status"] == "not_configured"
     retry = page.request.get(base + "/api/crawl", headers={"Authorization": f"Bearer {TOKEN}"}).json()
     assert retry["external"]["alreadyRun"] and retry["alreadyRun"]
     assert not any(item["title"] == "검토 대기 출시 기록" for item in page.request.get(base + "/api/community/public-cases").json())
@@ -252,6 +263,27 @@ def projects_from_links(page, base):
     )
 
 
+def threads_candidates(page, base):
+    page.goto(base + "/review.html")
+    page.get_by_label("운영자 접근 키").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    collect = page.get_by_role("button", name="Threads 후보 가져오기")
+    collect.click()
+    expect(page.get_by_text("Threads 운영 토큰이 아직 설정되지 않았어요.")).to_be_visible()
+    with patch.dict(os.environ, {"THREADS_ACCESS_TOKEN": "fixture-only"}):
+        collect.click()
+        expect(page.get_by_text("새 Threads 후보 1건을 가져왔어요.")).to_be_visible()
+        collect.click()
+        expect(page.get_by_text("오늘은 이미 Threads 후보를 가져왔어요.")).to_be_visible()
+    page.get_by_role("button", name="@tiny.maker · 1인개발").click()
+    expect(page.get_by_label("탐색 영역")).to_have_value("launch")
+    expect(page.locator("#external-source a")).to_have_attribute("href", "https://www.threads.com/@tiny.maker/post/test")
+    assert not any(
+        record.get("source", [None, None])[1] == "https://www.threads.com/@tiny.maker/post/test"
+        for record in page.request.get(base + "/api/community/public-cases").json()
+    )
+
+
 def smoke(base, local=False):
     with sync_playwright() as p:
         chromium = shutil.which("chromium")
@@ -263,6 +295,7 @@ def smoke(base, local=False):
         if local:
             manage_and_write(page, base)
             projects_from_links(page, base)
+            threads_candidates(page, base)
         else:
             assert page.request.get(base + "/api/review?action=pending").status == 401
             assert page.request.get(base + "/api/crawl").status == 401

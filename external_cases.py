@@ -122,6 +122,14 @@ def feed_source_keys(urls):
     return {source[0] for url in urls for feed in FEEDS if (source := original(feed, url))}
 
 
+def candidate_identity(url):
+    match = next((source for feed in FEEDS if (source := original(feed, url))), None)
+    if match:
+        return match
+    key = launch_timeline.source_key(url)
+    return "external-" + hashlib.sha256(key.encode()).hexdigest()[:20], url
+
+
 def timeline_urls(steps):
     return {url for step in steps for _, url in step["sources"]}
 
@@ -191,6 +199,18 @@ def scan(fetch=fetch_feed):
         yield feed, items
 
 
+def insert_candidates(candidates, source, day):
+    if not candidates:
+        return 0
+    placeholders = ", ".join("(?, ?, ?, ?, ?)" for _ in candidates)
+    inserted = production_store.execute(
+        f"""INSERT INTO external_candidates (id, source_url, source_name, title, found_on)
+            VALUES {placeholders} ON CONFLICT DO NOTHING RETURNING id""",
+        *(field for case_id, url, title in candidates for field in (case_id, url, source, title, day)),
+    )
+    return len(inserted)
+
+
 def run_daily(fetch=fetch_feed, now=None):
     day = (now or datetime.now(SEOUL)).astimezone(SEOUL).date().isoformat()
     outcome = {"alreadyRun": False, "queued": 0, "sources": {}}
@@ -208,14 +228,7 @@ def run_daily(fetch=fetch_feed, now=None):
             continue
         outcome["sources"][feed.name] = "ok"
         candidates = [item for item in items if item[0] not in linked]
-        if candidates:
-            placeholders = ", ".join("(?, ?, ?, ?, ?)" for _ in candidates)
-            inserted = production_store.execute(
-                f"""INSERT INTO external_candidates (id, source_url, source_name, title, found_on)
-                    VALUES {placeholders} ON CONFLICT DO NOTHING RETURNING id""",
-                *(field for case_id, url, title in candidates for field in (case_id, url, feed.name, title, day)),
-            )
-            outcome["queued"] += len(inserted)
+        outcome["queued"] += insert_candidates(candidates, feed.name, day)
     return outcome
 
 
@@ -227,16 +240,20 @@ def linked_timeline_urls():
     return urls
 
 
+def known_candidate_ids():
+    return {candidate_identity(url)[0] for url in seed_urls() | linked_timeline_urls()}
+
+
 def pending_cases():
     if not table_exists():
         return []
-    linked = feed_source_keys(linked_timeline_urls())
+    linked = known_candidate_ids()
     return [
         {"id": case_id, "source": [source, url], "title": title, "foundOn": found_on}
         for case_id, url, source, title, found_on in production_store.execute(
             """SELECT id, source_url, source_name, title, found_on FROM external_candidates
                WHERE state = 'pending' AND id NOT IN (SELECT value FROM json_each(?))
-               ORDER BY found_on, id LIMIT 100""", json.dumps(sorted(linked)),
+               ORDER BY found_on DESC, id LIMIT 100""", json.dumps(sorted(linked)),
         )
     ]
 
@@ -268,13 +285,10 @@ def publish_project(body):
     if fields["area"] != "launch" or not fields.get("timeline"):
         raise ValueError("출시·홍보 사례의 첫 과정과 원문 링크를 입력해 주세요.")
     label, url = fields["timeline"][0]["sources"][0]
-    match = next((source for feed in FEEDS if (source := original(feed, url))), None)
-    source_key = launch_timeline.source_key(url)
-    case_id, stored_url = match or ("external-" + hashlib.sha256(source_key.encode()).hexdigest()[:20], url)
+    case_id, stored_url = candidate_identity(url)
     if not table_exists():
         initialize()
-    existing = seed_urls() | linked_timeline_urls()
-    if case_id in feed_source_keys(existing) or source_key in {launch_timeline.source_key(url) for url in existing}:
+    if case_id in known_candidate_ids():
         raise ValueError("이미 사례에 등록된 원문이에요. 기존 사례에 과정을 추가해 주세요.")
     record = {"id": case_id, **fields, "source": [label, url]}
     changed = production_store.execute(

@@ -19,6 +19,7 @@ const closeExternal = document.querySelector('#external-close');
 const externalTitle = document.querySelector('#external-title');
 const externalSource = document.querySelector('#external-source');
 const newProject = document.querySelector('#project-new');
+const collectThreads = document.querySelector('#threads-collect');
 const candidateTimeline = document.querySelector('#candidate-timeline');
 const candidateSteps = document.querySelector('#candidate-steps');
 const addStep = document.querySelector('#step-add');
@@ -224,7 +225,8 @@ function stepData(row) {
 function editCandidate(item = null) {
   externalForm.reset();
   const fields = externalForm.elements;
-  fields.area.value = item ? 'ai' : 'launch';
+  const fromThreads = item?.source[0] === 'Threads 공식 검색';
+  fields.area.value = item && !fromThreads ? 'ai' : 'launch';
   fields.area.disabled = !item;
   externalMetrics.replaceChildren();
   candidateSteps.replaceChildren();
@@ -235,7 +237,7 @@ function editCandidate(item = null) {
   rejectExternal.hidden = !item;
   externalTitle.textContent = item?.title ?? '원문 링크로 새 프로젝트 작성';
   externalSource.innerHTML = item ? sourceLink(item.source) : '';
-  fields.title.value = [...(item?.title ?? '')].slice(0, 100).join('');
+  fields.title.value = fromThreads ? '' : [...(item?.title ?? '')].slice(0, 100).join('');
   if (!item) {
     addCandidateStep();
     fields.result.value = fields.period.value = fields.denominator.value = '미공개';
@@ -287,6 +289,28 @@ async function resolveCandidate(action, payload) {
 
 externalForm.elements.area.addEventListener('change', categoryOptions);
 newProject.addEventListener('click', () => editCandidate());
+collectThreads.addEventListener('click', async () => {
+  collectThreads.disabled = true;
+  message.textContent = 'Threads에서 공개 사례 후보를 찾고 있어요.';
+  try {
+    const result = await request({ action: 'collect-threads' });
+    const status = {
+      not_configured: 'Threads 운영 토큰이 아직 설정되지 않았어요.',
+      already_run: '오늘은 이미 Threads 후보를 가져왔어요.',
+      auth_required: 'Threads 운영 토큰의 만료 여부와 Meta 검색 권한을 확인해 주세요.',
+      rate_limited: 'Meta의 검색 한도에 도달했어요. 시간이 지난 뒤 다시 시도해 주세요.',
+      unavailable: 'Threads 검색에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+      ok: result.queued ? `새 Threads 후보 ${result.queued}건을 가져왔어요.` : '검토 대기에 추가할 새 Threads 후보가 없어요.',
+      partial: `일부 검색에서 새 Threads 후보 ${result.queued}건을 가져왔어요.`,
+    };
+    if (['ok', 'partial', 'already_run'].includes(result.status)) await refreshPending();
+    message.textContent = status[result.status];
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    collectThreads.disabled = false;
+  }
+});
 addStep.addEventListener('click', () => addCandidateStep()?.querySelector('select').focus());
 addMetric.addEventListener('click', () => metricField()?.focus());
 closeExternal.addEventListener('click', closeCandidate);

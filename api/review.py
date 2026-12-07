@@ -6,6 +6,7 @@ from external_cases import pending_cases, publish_project, review_candidate
 from case_moderation import add_launch_source, managed_cases, remove_case
 from http_api import JsonHandler
 from production_store import StorageError
+from threads_search import run_daily as run_threads
 
 
 class handler(JsonHandler):
@@ -32,6 +33,8 @@ class handler(JsonHandler):
         body = self.body()
         case_id = body.get("id")
         action = body.get("action")
+        if action == "collect-threads":
+            return run_threads()
         if action == "add-source":
             return add_launch_source(case_id, body)
         if action in ("publish", "reject", "create-project"):
