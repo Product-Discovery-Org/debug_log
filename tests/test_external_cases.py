@@ -63,7 +63,7 @@ class ExternalCasesTests(unittest.TestCase):
     def test_seeds_are_valid_and_listed_before_new_schema_exists(self):
         self.assertEqual(len(SEEDS), len({item["id"] for item in SEEDS}))
         self.assertEqual({area: sum(item["area"] == area and not item.get("archived") for item in SEEDS)
-                          for area in ("ai", "launch")}, {"ai": 8, "launch": 23})
+                          for area in ("ai", "launch")}, {"ai": 8, "launch": 29})
         for item in SEEDS:
             reviewed_fields(item)
             self.assertTrue(item["source"][1].startswith("https://"))
