@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="AI 코딩 중 겪은 문제를 증상으로 검색하고, 다른 개발자가 시도한 방법과 결과를 읽거나 내 사례를 남길 수 있어요.">
-  <title>디버그로그 · AI 코딩 실패 기록</title>
+  <meta name="description" content="AI 에이전트와 출시·홍보 사례를 행동, 결과, 확인 범위로 비교하고 내 사례를 남길 수 있어요.">
+  <title>디버그로그 · AI 에이전트</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="styles.css">
   <script defer src="cases.js"></script>
@@ -15,33 +15,33 @@
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header">
-    <div class="shell header-inner">
+    <div class="shell header-inner explore-header">
       <a class="wordmark" href="#" aria-label="디버그로그 홈">
         <span class="brand-level">[DEBUG]</span><span>로그</span>
       </a>
+      <nav class="explore-nav" aria-label="탐색 영역">
+        <a href="#" data-area="ai" aria-current="page">AI 에이전트</a>
+        <a href="#launch" data-area="launch">출시·홍보</a>
+      </nav>
       <a class="header-action" href="write.html">내 사례 쓰기</a>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <div id="home">
-      <section class="hero">
+      <section class="hero" id="explore-hero">
         <div class="shell hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow"><span aria-hidden="true"></span> AI 코딩 실패 기록</p>
-            <h1>에이전트가<br>어떤 실수를 했나요?</h1>
-            <p class="hero-intro">증상으로 검색해 먼저 겪은 개발자들의 해결 시도와 결과를 살펴보세요.</p>
+            <p class="eyebrow"><span aria-hidden="true"></span><span id="area-label">AI 에이전트</span></p>
+            <h1 id="area-title">에이전트에게 맡긴 일,<br>무슨 일이 일어났나?</h1>
+            <p class="hero-intro" id="area-intro">개발부터 마케팅·조사·영업까지, 실제로 맡긴 일과 어디까지 확인했는지 살펴보세요.</p>
             <form id="search-form" class="search" role="search">
               <label class="sr-only" for="query">증상 또는 프로젝트 검색</label>
               <span class="search-icon" aria-hidden="true"></span>
-              <input id="query" type="search" autocomplete="off" placeholder="예. 테스트 안 했는데 완료라고 해요">
+              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 테스트 안 했는데 완료라고 해요">
               <button type="submit" class="search-submit">검색</button>
             </form>
-            <div class="quick-search" id="quick-search" aria-label="증상 예시">
-              <button type="button" data-query="검증 없는 완료">검증 없는 완료</button>
-              <button type="button" data-query="이전 모델 지침">이전 모델 지침</button>
-              <button type="button" data-query="잘못된 폴더">잘못된 폴더</button>
-            </div>
+            <div class="quick-search" id="quick-search" aria-label="검색 예시"></div>
           </div>
 
           <div class="trace-art" aria-hidden="true">
@@ -63,7 +63,10 @@
       </section>
 
       <section class="shell results" id="results" aria-labelledby="results-title">
-        <h2 id="results-title" class="sr-only">사례 목록</h2>
+        <div class="explore-results-heading">
+          <h2 id="results-title">사례 탐색</h2>
+          <p id="results-guide" class="results-guide"></p>
+        </div>
         <div class="result-bar">
           <div class="source-filters" id="source-filters" role="group" aria-label="사례 출처">
             <button type="button" data-source="" aria-pressed="true">전체 사례</button>
@@ -73,6 +76,10 @@
           <div class="result-controls">
             <span id="result-count" class="count" role="status"></span>
             <div class="select-wrap">
+              <label class="sr-only" for="category">사례 분류</label>
+              <select id="category"></select>
+            </div>
+            <div class="select-wrap" id="status-control">
               <label class="sr-only" for="status">검증 상태 필터</label>
               <select id="status">
                 <option value="">상태 전체</option>
@@ -83,10 +90,11 @@
             </div>
           </div>
         </div>
+        <p id="case-load-message" class="results-guide" role="status" hidden></p>
         <div id="case-list" class="case-grid"></div>
         <div class="empty" id="empty" hidden>
           <h3>조건에 맞는 사례가 없어요</h3>
-          <p>검색어를 줄이거나 사례 출처와 상태를 바꿔보세요.</p>
+          <p>검색어를 줄이거나 사례 출처와 분류를 바꿔보세요.</p>
           <button id="reset" class="button-muted" type="button">전체 사례 보기</button>
         </div>
       </section>
@@ -101,6 +109,6 @@
       <span>공개 자료에서 찾은 사례와 직접 겪은 사례를 함께 읽어요.</span>
     </div>
   </footer>
-  <noscript><p class="shell">시안의 사례 검색과 상세를 보려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
+  <noscript><p class="shell">사례 검색과 상세를 보려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
 </body>
 </html>

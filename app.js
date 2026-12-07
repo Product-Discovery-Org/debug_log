@@ -6,37 +6,68 @@ const resultsTitle = document.querySelector('#results-title');
 const form = document.querySelector('#search-form');
 const queryInput = document.querySelector('#query');
 const statusSelect = document.querySelector('#status');
+const categorySelect = document.querySelector('#category');
 const sourceFilters = document.querySelector('#source-filters');
 const quickSearch = document.querySelector('#quick-search');
 const empty = document.querySelector('#empty');
-const baseTitle = document.title;
+const areaCopy = {
+  ai: {
+    label: 'AI 에이전트',
+    headline: ['에이전트에게 맡긴 일,', '무슨 일이 일어났나?'],
+    intro: '개발부터 마케팅·조사·영업까지, 실제로 맡긴 일과 어디까지 확인했는지 살펴보세요.',
+    placeholder: '예. 테스트 안 했는데 완료라고 해요',
+    queryLabel: '증상, 업무 또는 프로젝트 검색',
+    quick: ['검증 없는 완료', '이전 모델 지침', '잘못된 폴더'],
+    guide: '직접 겪은 기록, 공개 운영 회고, 벤치마크는 확인한 범위가 서로 달라요.',
+    category: '업무 전체',
+  },
+  launch: {
+    label: '출시·홍보',
+    headline: ['첫 사용자를 만나고,', '무엇을 확인했나요?'],
+    intro: '개발팀과 1인 개발자가 실제로 시도한 출시·홍보와 그 뒤에 관측한 결과를 비교해 보세요.',
+    placeholder: '예. Threads, 가입, 스토어 검색',
+    queryLabel: '채널, 행동 또는 프로젝트 검색',
+    quick: ['Threads', '가입', '실사용'],
+    guide: '조회, 다운로드, 가입과 실사용은 다른 지표예요. 0은 관측된 값이고, 미공개는 원문에 없는 값이에요.',
+    category: '팀 유형 전체',
+  },
+};
 let communityCases = [];
 let importedCases = [];
+let dataState = 'loading';
 
 function allCases() {
   return [...importedCases, ...communityCases];
 }
 
 function readRoute() {
-  const [path, search] = location.hash.slice(1).split('?');
+  const [path, search] = location.hash.slice(1).split('?', 2);
   const parameters = new URLSearchParams(search);
+  const id = path.startsWith('case/') ? path.slice(5) : '';
+  const currentCase = id ? allCases().find(item => id === item.id) : undefined;
+  const area = currentCase ? caseArea(currentCase)
+    : path === 'launch' || parameters.get('area') === 'launch' ? 'launch' : 'ai';
+  const category = parameters.get('category');
   const status = parameters.get('status');
   const source = parameters.get('source');
   return {
-    currentCase: allCases().find(item => path === `case/${item.id}`),
-    query: parameters.get('q') ?? '',
-    status: Object.hasOwn(statuses, status) ? status : '',
+    id, currentCase, area,
+    query: (parameters.get('q') ?? '').slice(0, 160),
+    category: Object.hasOwn(areaCategories[area], category) ? category : '',
+    status: area === 'ai' && Object.hasOwn(statuses, status) ? status : '',
     source: source === 'personal' || source === 'github' ? source : '',
   };
 }
 
-function routeFor({ id = '', query = '', status = '', source = '' }) {
+function routeFor({ id = '', area = 'ai', query = '', status = '', source = '', category = '' }) {
   const parameters = new URLSearchParams();
+  if (id && area === 'launch') parameters.set('area', area);
   if (query) parameters.set('q', query);
   if (status) parameters.set('status', status);
   if (source) parameters.set('source', source);
+  if (category) parameters.set('category', category);
   const suffix = parameters.size ? `?${parameters}` : '';
-  return `#${id ? `case/${id}` : ''}${suffix}`;
+  return `#${id ? `case/${encodeURIComponent(id)}` : area === 'launch' ? 'launch' : ''}${suffix}`;
 }
 
 function searchable(text) {
@@ -47,7 +78,10 @@ function matchesQuery(item, query) {
   const phrase = searchable(query);
   if (!phrase) return true;
 
-  const words = searchable([item.title, item.topic, item.project, item.tool, item.keywords, item.cardSummary].filter(Boolean).join(' '));
+  const words = searchable([item.title, item.topic, item.project, item.tool, item.keywords, item.cardSummary,
+    caseCategoryLabel(item), item.action, item.result, item.period, item.scope,
+    ...((item.metrics ?? []).map(metric => `${metricKinds[metric.kind]} ${metric.label} ${metricValue(metric)}`)),
+  ].filter(Boolean).join(' '));
   if (words.includes(phrase) || words.replaceAll(' ', '').includes(phrase.replaceAll(' ', ''))) return true;
 
   const filler = new Set(['안', '오류', '문제', '했는데', '했어요', '해요', '계속', '자꾸']);
@@ -60,6 +94,7 @@ function matchesQuery(item, query) {
 }
 
 function card(item, route) {
+  if (item.metrics) return evidenceCard(item, route);
   const snippet = item.cardSummary || suggestedCardSummary(item.situation);
   const note = item.status === 'open' && (item.remaining || item.limit)
     ? ['남은 문제', item.remaining || item.limit]
@@ -84,6 +119,23 @@ function card(item, route) {
     </article>`;
 }
 
+function evidenceCard(item, route) {
+  return `
+    <article class="case-card">
+      <a class="case-link" href="${routeFor({ ...route, id: item.id })}">
+        <div class="card-top"><span class="case-source">${text(item.project)}</span><span class="category-tag">${text(caseCategoryLabel(item))}</span></div>
+        <div class="card-heading"><h3>${text(item.title)}</h3></div>
+        <div class="card-body">
+          <p class="card-summary">${text(item.result)}</p>
+          <ul class="metric-tags" aria-label="결과 지표">
+            ${item.metrics.map(metric => `<li class="metric-tag metric-${metric.state}">${text(metricKinds[metric.kind])} <strong>${text(metricValue(metric))}</strong></li>`).join('')}
+          </ul>
+        </div>
+        <span class="card-action">사례 보기<i class="chevron" aria-hidden="true"></i></span>
+      </a>
+    </article>`;
+}
+
 function caseParticipation(item, route) {
   const root = item.related || item.id;
   const linked = allCases().filter(other => other.id !== item.id && (other.related || other.id) === root);
@@ -96,8 +148,8 @@ function caseParticipation(item, route) {
   return `
     ${topics ? `<section class="related-cases" aria-labelledby="related-title"><h2 id="related-title">같은 증상의 다른 사례</h2><ul>${topics}</ul></section>` : ''}
     <section class="participate">
-      <div><h2>같은 증상을 겪었나요?</h2><p>내 환경에서 겪은 일과 시도해 본 방법을 기록해 보세요.</p></div>
-      <a class="search-submit" href="write.html?${query}">나도 이 증상을 겪었어요</a>
+      <div><h2>${item.metrics ? '비슷한 사례가 있나요?' : '같은 증상을 겪었나요?'}</h2><p>내 환경에서 겪은 일과 시도해 본 방법을 기록해 보세요.</p></div>
+      <a class="search-submit" href="write.html?${query}">${item.metrics ? '내 사례 쓰기' : '나도 이 증상을 겪었어요'}</a>
     </section>`;
 }
 
@@ -105,17 +157,48 @@ function renderDetail(item, route) {
   document.title = `${item.title} · 디버그로그`;
   detail.innerHTML = `
     <nav aria-label="사례 탐색">
-      <a class="back-link" href="${routeFor(route)}"><i class="chevron" aria-hidden="true"></i>${route.query ? '검색 결과로' : '사례 목록으로'}</a>
+      <a class="back-link" href="${routeFor({ ...route, id: '' })}"><i class="chevron" aria-hidden="true"></i>${route.query ? '검색 결과로' : '사례 목록으로'}</a>
     </nav>
     ${caseDetailContent(item)}
     ${caseParticipation(item, route)}`;
 }
 
 let previousCase;
+let previousArea;
+
+function renderArea(area) {
+  if (previousArea === area) return;
+  const copy = areaCopy[area];
+  document.querySelector('#explore-hero').dataset.area = area;
+  document.querySelector('#area-label').textContent = copy.label;
+  const heading = document.querySelector('#area-title');
+  heading.replaceChildren(copy.headline[0], document.createElement('br'), copy.headline[1]);
+  document.querySelector('.hero-intro').textContent = copy.intro;
+  queryInput.placeholder = copy.placeholder;
+  queryInput.labels[0].textContent = copy.queryLabel;
+  document.querySelector('#results-guide').textContent = copy.guide;
+  document.querySelector('#status-control').hidden = area !== 'ai';
+  quickSearch.replaceChildren(...copy.quick.map(value => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.query = value;
+    button.textContent = value;
+    return button;
+  }));
+  categorySelect.replaceChildren(new Option(copy.category, ''), ...Object.entries(areaCategories[area]).map(
+    ([key, label]) => new Option(label, key),
+  ));
+  document.querySelectorAll('.explore-nav [data-area]').forEach(link => {
+    if (link.dataset.area === area) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  previousArea = area;
+}
 
 function render() {
   const route = readRoute();
   const onDetail = Boolean(route.currentCase);
+  renderArea(route.area);
   home.hidden = onDetail;
   detail.hidden = !onDetail;
 
@@ -124,9 +207,10 @@ function render() {
     document.querySelector('#case-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   } else {
-    document.title = baseTitle;
+    document.title = `디버그로그 · ${areaCopy[route.area].label}`;
     queryInput.value = route.query;
     statusSelect.value = route.status;
+    categorySelect.value = route.category;
     quickSearch.querySelectorAll('[data-query]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.query === route.query));
     });
@@ -136,19 +220,25 @@ function render() {
 
     const matching = allCases().filter(item => {
       const source = item.community ? 'personal' : 'github';
-      return (!route.source || route.source === source)
+      return caseArea(item) === route.area
+        && (!route.category || route.category === caseCategory(item))
+        && (!route.source || route.source === source)
         && (!route.status || item.status === route.status)
         && matchesQuery(item, route.query);
     });
-    resultsTitle.textContent = route.query || route.status || route.source ? '검색 결과' : '사례 목록';
-    document.querySelector('#result-count').textContent = `${matching.length}건`;
+    resultsTitle.textContent = route.query ? '검색 결과' : '사례 탐색';
+    document.querySelector('#result-count').textContent = dataState === 'loading' ? '불러오는 중' : `${matching.length}건`;
+    const notice = document.querySelector('#case-load-message');
+    notice.textContent = dataState === 'partial' ? '일부 사례를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'
+      : route.id && dataState === 'ready' ? '이 사례를 찾을 수 없어요.' : '';
+    notice.hidden = !notice.textContent;
     list.innerHTML = matching.map(item => card(item, route)).join('');
     list.hidden = matching.length === 0;
-    empty.hidden = matching.length !== 0;
+    empty.hidden = matching.length !== 0 || dataState !== 'ready';
 
-    if (previousCase) {
+    if (previousCase && !route.id) {
       results.scrollIntoView();
-      const link = [...list.querySelectorAll('.case-link')].find(anchor => anchor.hash.startsWith(`#case/${previousCase}`));
+      const link = [...list.querySelectorAll('.case-link')].find(anchor => anchor.hash.split('?')[0] === `#case/${previousCase}`);
       (link ?? sourceFilters.querySelector('[aria-pressed=true]')).focus({ preventScroll: true });
     }
   }
@@ -157,8 +247,9 @@ function render() {
 }
 
 function updateList(changes = {}) {
-  const { source } = readRoute();
-  location.hash = routeFor({ query: queryInput.value.trim(), status: statusSelect.value, source, ...changes });
+  const { area, source } = readRoute();
+  location.hash = routeFor({ area, query: queryInput.value.trim(), status: statusSelect.value,
+    source, category: categorySelect.value, ...changes });
 }
 
 form.addEventListener('submit', event => {
@@ -177,9 +268,10 @@ sourceFilters.addEventListener('click', event => {
 });
 
 statusSelect.addEventListener('change', () => updateList());
+categorySelect.addEventListener('change', () => updateList());
 
 document.querySelector('#reset').addEventListener('click', () => {
-  location.hash = '#';
+  location.hash = routeFor({ area: readRoute().area });
   queryInput.focus();
 });
 
@@ -193,7 +285,9 @@ window.addEventListener('hashchange', render);
 async function loadCases(path) {
   const response = await fetch(path);
   if (!response.ok) throw Error('cases unavailable');
-  return response.json();
+  const data = await response.json();
+  if (!Array.isArray(data)) throw Error('unexpected case list');
+  return data;
 }
 
 async function refreshCases() {
@@ -207,6 +301,8 @@ async function refreshCases() {
         const source = importedCases.find(original => original.id === item.related);
         return {
           ...item, community: true,
+          area: source?.area,
+          category: source?.category,
           topic: source?.topic || '개인 경험',
           keywords: [source?.keywords, item.situation, item.change].filter(Boolean).join(' '),
           fix: item.change || '시도한 내용 미기록',
@@ -214,6 +310,9 @@ async function refreshCases() {
         };
       });
     }
+    dataState = published.status === 'fulfilled' && personal.status === 'fulfilled' ? 'ready' : 'partial';
+  } else {
+    dataState = 'partial';
   }
   render();
 }
@@ -221,4 +320,5 @@ async function refreshCases() {
 window.addEventListener('pageshow', event => {
   if (event.persisted) refreshCases();
 });
+render();
 refreshCases();

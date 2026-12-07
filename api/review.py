@@ -1,5 +1,8 @@
-"""List and remove cases using the operator token."""
+"""Manage published cases and review external candidates using the operator token."""
 
+from urllib.parse import parse_qs, urlsplit
+
+from external_cases import pending_cases, review_candidate
 from case_moderation import managed_cases, remove_case
 from http_api import JsonHandler
 from production_store import StorageError
@@ -18,14 +21,21 @@ class handler(JsonHandler):
 
     def do_GET(self):
         if self.authorize("DEBUGLOG_REVIEW_TOKEN"):
-            self.run(managed_cases)
+            action = parse_qs(urlsplit(self.path).query).get("action", [""])[0]
+            self.run(pending_cases if action == "pending" else managed_cases)
 
     def do_POST(self):
         if self.authorize("DEBUGLOG_REVIEW_TOKEN"):
-            self.run(self.remove)
+            self.run(self.mutate)
 
-    def remove(self):
-        case_id = self.body().get("id")
-        if not isinstance(case_id, str):
-            raise ValueError("삭제할 사례 주소를 확인해 주세요.")
+    def mutate(self):
+        body = self.body()
+        case_id = body.get("id")
+        if body.get("action") in ("publish", "reject"):
+            story = body.get("story", {})
+            if not isinstance(story, dict):
+                raise ValueError("사례 내용을 확인해 주세요.")
+            return review_candidate(case_id, body["action"], story)
+        if body.get("action") not in (None, "remove"):
+            raise ValueError("지원하지 않는 관리 작업이에요.")
         return remove_case(case_id)

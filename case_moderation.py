@@ -5,17 +5,21 @@ from pathlib import Path
 import re
 
 import github_cases
+import external_cases
+from exploration import SEEDS as EXPLORATION_SEEDS
 import production_store
 
 
 SEEDS = json.loads(Path(__file__).with_name("seed_cases.json").read_text(encoding="utf-8"))
-SEED_IDS = {item["id"] for item in SEEDS}
+ALL_SEEDS = EXPLORATION_SEEDS + SEEDS
+SEED_IDS = {item["id"] for item in ALL_SEEDS}
 PUBLIC_ID = re.compile(r"(?:github-[a-f0-9]{20}|community-[a-f0-9-]{36})")
 
 
 def public_cases():
     removed = {row[0] for row in production_store.execute("SELECT id FROM removed_cases")}
-    return github_cases.published_cases() + [item for item in SEEDS if item["id"] not in removed]
+    return (external_cases.published_cases() + github_cases.published_cases()
+            + [item for item in ALL_SEEDS if item["id"] not in removed])
 
 
 def managed_cases():
@@ -31,6 +35,16 @@ def managed_cases():
 
 
 def remove_case(case_id):
+    if not isinstance(case_id, str) or len(case_id) > 80:
+        raise ValueError("삭제할 사례 주소를 확인해 주세요.")
+    if external_cases.EXTERNAL_ID.fullmatch(case_id):
+        if external_cases.table_exists() and production_store.execute(
+            """INSERT OR IGNORE INTO removed_cases (id)
+               SELECT id FROM external_candidates WHERE id = ? AND state = 'published' RETURNING id""",
+            case_id,
+        ):
+            return {"id": case_id}
+        raise ValueError("사례를 찾을 수 없거나 이미 삭제됐어요.")
     is_seed = case_id in SEED_IDS
     if not is_seed and not PUBLIC_ID.fullmatch(case_id):
         raise ValueError("삭제할 사례 주소를 확인해 주세요.")

@@ -9,12 +9,24 @@ const preview = document.querySelector('#review-preview');
 const message = document.querySelector('#review-message');
 const remove = document.querySelector('#review-delete');
 const back = document.querySelector('#review-back');
+const externalInbox = document.querySelector('#external-inbox');
+const externalList = document.querySelector('#external-list');
+const externalForm = document.querySelector('#external-form');
+const externalMetrics = document.querySelector('#external-metrics');
+const addMetric = document.querySelector('#metric-add');
+const rejectExternal = document.querySelector('#external-reject');
+const closeExternal = document.querySelector('#external-close');
+const externalTitle = document.querySelector('#external-title');
+const externalSource = document.querySelector('#external-source');
 let token;
 let cases = [];
 let selected;
+let pending = [];
+let candidate;
+let pendingAvailable = true;
 
-async function request(body) {
-  const response = await fetch('/api/review', {
+async function request(body, action = '') {
+  const response = await fetch(action ? `/api/review?action=${action}` : '/api/review', {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: `Bearer ${token}`, ...(body && { 'Content-Type': 'application/json' }) },
     body: body ? JSON.stringify(body) : undefined,
@@ -52,6 +64,7 @@ function renderList() {
 function showDetail(visible) {
   detail.hidden = !visible;
   inbox.hidden = visible;
+  externalInbox.hidden = visible;
   pageTitle.hidden = visible;
   detail.closest('main').classList.toggle('write-page', !visible);
 }
@@ -71,6 +84,12 @@ login.addEventListener('submit', async event => {
   message.textContent = '관리 목록을 불러오고 있어요.';
   try {
     cases = await request();
+    try {
+      pending = await request(null, 'pending');
+    } catch {
+      pendingAvailable = false;
+    }
+    renderPending();
     renderList();
     tokenInput.value = '';
     login.hidden = true;
@@ -80,6 +99,138 @@ login.addEventListener('submit', async event => {
     token = '';
     message.textContent = error.message;
   }
+});
+
+function renderPending() {
+  externalList.replaceChildren();
+  for (const item of pending) {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    const meta = document.createElement('small');
+    button.type = 'button';
+    button.className = 'button-muted';
+    button.textContent = item.title;
+    button.addEventListener('click', () => editCandidate(item));
+    meta.textContent = `${item.source[0]} · ${item.foundOn}`;
+    row.append(button, meta);
+    externalList.append(row);
+  }
+  if (!pending.length) {
+    const row = document.createElement('li');
+    row.textContent = pendingAvailable ? '대기 중인 후보가 없어요.' : '검토 목록을 불러오지 못했어요. 새로고침해 주세요.';
+    externalList.append(row);
+  }
+}
+
+function categoryOptions() {
+  const fields = externalForm.elements;
+  fields.category.replaceChildren(new Option('선택해 주세요', ''),
+    ...Object.entries(areaCategories[fields.area.value]).map(([key, label]) => new Option(label, key)));
+}
+
+function updateMetricControls() {
+  addMetric.disabled = externalMetrics.children.length >= 5;
+  [...externalMetrics.children].forEach((row, index) => {
+    row.querySelector('legend').textContent = `지표 ${index + 1}`;
+    row.querySelector('button').hidden = externalMetrics.children.length === 1;
+  });
+}
+
+function metricField() {
+  if (externalMetrics.children.length >= 5) return;
+  const row = document.createElement('fieldset');
+  row.className = 'review-metric';
+  row.innerHTML = `<legend></legend>
+    <label>지표 종류 <select data-metric="kind" required></select></label>
+    <label>지표명 <input data-metric="label" maxlength="60" required></label>
+    <label>결과 상태 <select data-metric="state" required></select></label>
+    <label>원문에서 확인한 값 <input data-metric="value" maxlength="160" placeholder="예. 100명"></label>
+    <button type="button" class="button-muted">이 지표 삭제</button>`;
+  const kind = row.querySelector('[data-metric=kind]');
+  kind.replaceChildren(new Option('선택해 주세요', ''),
+    ...Object.entries(metricKinds).map(([key, label]) => new Option(label, key)));
+  const state = row.querySelector('[data-metric=state]');
+  state.replaceChildren(...Object.entries(metricStates).map(([key, label]) => new Option(label, key)));
+  const value = row.querySelector('[data-metric=value]');
+  const sync = () => {
+    value.disabled = state.value !== 'reported';
+    value.required = !value.disabled;
+    value.closest('label').hidden = value.disabled;
+    if (value.disabled) value.value = '';
+  };
+  state.addEventListener('change', sync);
+  row.querySelector('button').addEventListener('click', () => {
+    row.remove();
+    updateMetricControls();
+    addMetric.focus();
+  });
+  sync();
+  externalMetrics.append(row);
+  updateMetricControls();
+  return kind;
+}
+
+function editCandidate(item) {
+  externalForm.reset();
+  externalMetrics.replaceChildren();
+  categoryOptions();
+  metricField();
+  candidate = item;
+  externalTitle.textContent = item.title;
+  externalSource.innerHTML = sourceLink(item.source);
+  externalForm.elements.title.value = [...item.title].slice(0, 100).join('');
+  externalForm.hidden = false;
+  externalTitle.focus();
+}
+
+function closeCandidate() {
+  candidate = null;
+  externalForm.hidden = true;
+  (externalList.querySelector('button') || search).focus();
+}
+
+async function resolveCandidate(action, payload) {
+  if (!candidate) return;
+  const id = candidate.id;
+  const submit = externalForm.querySelector('[type=submit]');
+  submit.disabled = rejectExternal.disabled = closeExternal.disabled = true;
+  try {
+    await request({ ...payload, id, action });
+    pending = pending.filter(item => item.id !== id);
+    renderPending();
+    if (candidate?.id === id) closeCandidate();
+    message.textContent = action === 'publish' ? '검토한 사례를 공개했어요.' : '후보를 제외했어요.';
+    if (action === 'publish') {
+      try {
+        cases = await request();
+        renderList();
+      } catch {
+        message.textContent = '사례를 공개했어요. 게시 목록은 새로고침해서 확인해 주세요.';
+      }
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    submit.disabled = rejectExternal.disabled = closeExternal.disabled = false;
+  }
+}
+
+externalForm.elements.area.addEventListener('change', categoryOptions);
+addMetric.addEventListener('click', () => metricField()?.focus());
+closeExternal.addEventListener('click', closeCandidate);
+rejectExternal.addEventListener('click', () => {
+  if (candidate && window.confirm('이 후보를 제외할까요? 다시 수집해도 대기 목록에 나타나지 않아요.')) {
+    resolveCandidate('reject', {});
+  }
+});
+externalForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = Object.fromEntries(new FormData(externalForm));
+  // "action" is a story field; the separate API verb must not replace it.
+  const metrics = [...externalMetrics.children].map(row => Object.fromEntries(
+    [...row.querySelectorAll('[data-metric]:not(:disabled)')].map(field => [field.dataset.metric, field.value.trim()]),
+  ));
+  resolveCandidate('publish', { story: { ...fields, sourceChecked: externalForm.elements.sourceChecked.checked, metrics } });
 });
 
 search.addEventListener('input', renderList);

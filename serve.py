@@ -6,7 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from case_moderation import SEEDS
+from case_moderation import ALL_SEEDS
 from community import CommunityStore
 from draft_model import DraftError
 from github_evidence import CollectionError, GitHubError, collect
@@ -24,7 +24,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/api/community/public-cases":
-            self.send_json(200, SEEDS)
+            self.send_json(200, ALL_SEEDS)
         elif path in {"/api/community/cases", "/api/community/counts"}:
             if not self.local_request():
                 self.send_json(403, {"error": "로컬 시안에서 다시 시도해 주세요."})

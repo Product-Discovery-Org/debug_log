@@ -26,6 +26,35 @@
       <div class="write-actions"><button type="submit" class="search-submit">관리 목록 열기</button></div>
     </form>
     <p id="review-message" class="write-feedback" role="status"></p>
+    <section id="external-inbox" class="review-inbox" aria-labelledby="external-list-title" hidden>
+      <h2 id="external-list-title">외부 사례 검토 대기</h2>
+      <p class="results-guide">수집한 것은 피드의 제목과 링크예요. 원문을 읽고 확인한 내용만 게시하거나 제외하세요.</p>
+      <ul id="external-list" class="review-list"></ul>
+      <form id="external-form" class="write-form review-candidate" hidden>
+        <h3 id="external-title" tabindex="-1"></h3>
+        <div id="external-source"></div>
+        <label>탐색 영역
+          <select name="area"><option value="ai">AI 에이전트</option><option value="launch">출시·홍보</option></select>
+        </label>
+        <label>사례 분류 <select name="category" required></select></label>
+        <label>제목 <input name="title" maxlength="100" required></label>
+        <label>팀·프로젝트 이름 <input name="project" maxlength="80" required></label>
+        <label>상황 <textarea name="situation" rows="2" maxlength="500" required></textarea></label>
+        <label>실제로 한 일 <textarea name="action" rows="3" maxlength="900" required></textarea></label>
+        <label>관측한 결과 <textarea name="result" rows="3" maxlength="900" required></textarea></label>
+        <label>측정 기간 <input name="period" maxlength="180" required placeholder="모르면 ‘미공개’로 표시"></label>
+        <label>집계 대상·모수 <textarea name="denominator" rows="2" maxlength="300" required placeholder="공개된 모수만 입력"></textarea></label>
+        <label>확인 범위 <textarea name="scope" rows="2" maxlength="600" required placeholder="원문의 확인 방법과 미확인·인과 한계"></textarea></label>
+        <div id="external-metrics"></div>
+        <button type="button" id="metric-add" class="button-muted">지표 추가</button>
+        <label class="review-check"><input type="checkbox" name="sourceChecked" required>원문과 대조했어요. 미공개 값을 0으로 기록하거나 조회·가입·실사용을 바꾸어 쓰지 않았어요.</label>
+        <div class="write-actions">
+          <button class="search-submit" type="submit">검토 완료 및 공개</button>
+          <button class="button-muted" type="button" id="external-reject">후보 제외</button>
+          <button class="button-muted" type="button" id="external-close">닫기</button>
+        </div>
+      </form>
+    </section>
     <section id="review-inbox" class="review-inbox" aria-labelledby="review-list-title" hidden>
       <h2 id="review-list-title">게시된 사례</h2>
       <label class="admin-search">사례 검색 <input id="review-search" type="search" placeholder="제목 또는 저장소"></label>

@@ -18,6 +18,7 @@ function caseMetadata(item) {
 }
 
 function sourceLink([label, url]) {
+  if (!/^https:\/\/[^\s]+$/iu.test(url)) return text(label);
   return `<a class="source-link" href="${text(url)}" target="_blank" rel="noopener noreferrer">${text(label)}<span class="outbound" aria-hidden="true">↗</span><span class="sr-only"> (새 탭)</span></a>`;
 }
 
@@ -51,6 +52,7 @@ function caseVerification(item) {
 }
 
 function caseDetailContent(item) {
+  if (item.metrics) return explorationDetail(item);
   const changeHeading = { verified: '어떻게 해결했나', unverified: '바꾼 것', open: '시도한 것' }[item.status];
   const context = item.problem ? `<p>${text(item.problem)}</p>` : '';
   const aside = item.community ? '' : `<aside class="detail-aside">
@@ -83,5 +85,33 @@ function caseDetailContent(item) {
       </div>
       <section class="story-section story-limit"><h2>남은 문제</h2><p>${text(item.limit)}</p>${item.followUp ? sourceLink(item.followUp) : sectionSources(item.sourcesBySection?.remaining)}</section>
       ${aside}
+    </article>`;
+}
+
+function explorationDetail(item) {
+  return `
+    <div class="detail-heading">
+      <div class="detail-kicker"><span class="category-tag">${text(caseCategoryLabel(item))}</span><span class="case-source">${text(item.project)}</span></div>
+      <h1 id="case-title" tabindex="-1">${text(item.title)}</h1>
+    </div>
+    <article class="case-story" aria-label="사례 내용">
+      <section class="story-section case-context"><h2>어떤 상황이었나</h2><p>${text(item.situation)}</p></section>
+      <div class="detail-outcome">
+        <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
+        <section class="story-section story-evidence result-proof"><h2>관측한 결과</h2><p>${text(item.result)}</p></section>
+      </div>
+      <section class="story-section">
+        <h2>결과 지표</h2>
+        <dl class="metric-ledger">
+          ${item.metrics.map(metric => `<div class="metric-row"><dt><span class="metric-kind">${text(metricKinds[metric.kind])}</span><span>${text(metric.label)}</span></dt>
+            <dd><strong class="metric-tag metric-${metric.state}">${text(metricValue(metric))}</strong></dd></div>`).join('')}
+        </dl>
+        <dl class="measurement-context">
+          <div><dt>측정 기간</dt><dd>${text(item.period)}</dd></div>
+          <div><dt>집계 대상·모수</dt><dd>${text(item.denominator)}</dd></div>
+        </dl>
+      </section>
+      <section class="story-section story-limit"><h2>어디까지 확인했나</h2><p>${text(item.scope)}</p></section>
+      <section class="sources"><h2>원문</h2>${sourceLink(item.source)}${sectionSources(item.references)}</section>
     </article>`;
 }
