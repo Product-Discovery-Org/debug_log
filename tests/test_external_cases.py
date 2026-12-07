@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import escape
 
+from community import public_fields
 from case_moderation import add_launch_source, public_cases, remove_case
 from exploration import SEEDS, reviewed_fields
 import external_cases as external
@@ -239,6 +240,28 @@ class ExternalCasesTests(unittest.TestCase):
         self.assertEqual((url, title), ("https://fadongkwon.com/ko/posts/launch-log", "Launch log"))
         self.assertEqual(list(external.feed_items(blog, rss(("일상", f"https://{blog.host}/entry/daily")))), [])
         self.assertEqual(len(list(external.feed_items(blog, rss(("앱 출시", f"https://{blog.host}/entry/launch"))))), 1)
+
+    def test_promotion_submission_requires_safe_distinct_fields_and_preserves_zero(self):
+        submission = {
+            "area": "launch", "title": "첫 홍보", "project": "산책 앱",
+            "action": "서비스를 소개하는 글을 올렸어요.",
+            "serviceUrl": "https://walk.example.com/#app",
+            "promotionUrl": "https://threads.net/@maker/post/WalkDemo?utm_source=first",
+            "result": "첫날 가입 0건",
+            "metrics": [{"value": "실제 기록처럼 표시하지 않음"}],
+        }
+        saved = public_fields(submission)
+        self.assertEqual(saved["serviceUrl"], submission["serviceUrl"])
+        self.assertEqual(saved["source"], ["Threads 원문", "https://www.threads.com/@maker/post/WalkDemo"])
+        self.assertEqual(saved["result"], "첫날 가입 0건")
+        self.assertNotIn("metrics", saved)
+        self.assertEqual(public_fields({**submission, "result": "   "})["result"], "미공개")
+        for change in (
+            {"action": ""}, {"serviceUrl": "javascript:alert(1)"}, {"serviceUrl": "https://user@site.example.com"},
+            {"promotionUrl": "https://www.threads.com/@maker"}, {"promotionUrl": "http://blog.example.com/launch"},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                public_fields({**submission, **change})
 
     def test_launch_recaps_publish_legacy_candidates_and_dedupe_threads(self):
         first, existing = launch_recaps.PROJECTS

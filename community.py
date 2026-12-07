@@ -5,6 +5,8 @@ import json
 import re
 import sqlite3
 
+from exploration import bounded, https_link, source_url
+
 
 FIELD_LIMITS = {"title": 100, "tool": 80, "situation": 1200, "change": 1200, "evidence": 1200, "remaining": 1200, "cardSummary": 100}
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
@@ -17,7 +19,24 @@ def event_ids(body):
     return case_id, writer
 
 
+def promotion_fields(body):
+    result = body.get("result", "")
+    if not isinstance(result, str):
+        raise ValueError("홍보 결과를 글로 입력해 주세요.")
+    return {
+        "area": "launch",
+        "title": bounded(body.get("title"), "사례 제목", 100),
+        "project": bounded(body.get("project"), "서비스명", 80),
+        "action": bounded(body.get("action"), "홍보 행동", 900),
+        "result": bounded(result, "홍보 결과", 700) if result.strip() else "미공개",
+        "serviceUrl": https_link(body.get("serviceUrl"), "서비스 링크").geturl(),
+        "source": source_url(body.get("promotionUrl")),
+    }
+
+
 def public_fields(body):
+    if body.get("area") == "launch":
+        return promotion_fields(body)
     fields = {}
     for key, limit in FIELD_LIMITS.items():
         value = body.get(key, "")

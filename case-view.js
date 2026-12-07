@@ -8,7 +8,12 @@ function statusBadge(item) {
 }
 
 function caseSourceLabel(item) {
+  if (item.area === 'launch') return item.community ? '직접 등록' : '수집 사례';
   return item.community ? '개인 사례' : '공개 사례';
+}
+
+function launchOrigin(item) {
+  return `<span class="launch-origin${item.community ? ' is-submitted' : ''}">${caseSourceLabel(item)}</span>`;
 }
 
 function caseMetadata(item) {
@@ -17,9 +22,10 @@ function caseMetadata(item) {
   return value ? `<p class="metadata">${label}${text(value)}</p>` : '';
 }
 
-function sourceLink([label, url]) {
+function sourceLink([label, url], submitted = false) {
   if (!/^https:\/\/[^\s]+$/iu.test(url)) return text(label);
-  return `<a class="source-link" href="${text(url)}" target="_blank" rel="noopener noreferrer">${text(label)}<span class="outbound" aria-hidden="true">↗</span><span class="sr-only"> (새 탭)</span></a>`;
+  const rel = submitted ? 'ugc nofollow noopener noreferrer' : 'noopener noreferrer';
+  return `<a class="source-link" href="${text(url)}" target="_blank" rel="${rel}">${text(label)}<span class="outbound" aria-hidden="true">↗</span><span class="sr-only"> (새 탭)</span></a>`;
 }
 
 function sectionSources(sources) {
@@ -52,6 +58,7 @@ function caseVerification(item) {
 }
 
 function caseDetailContent(item) {
+  if (isPromotionSubmission(item)) return promotionSubmissionDetail(item);
   if (item.metrics) return explorationDetail(item);
   const changeHeading = { verified: '어떻게 해결했나', unverified: '바꾼 것', open: '시도한 것' }[item.status];
   const context = item.problem ? `<p>${text(item.problem)}</p>` : '';
@@ -89,6 +96,27 @@ function caseDetailContent(item) {
     </article>`;
 }
 
+function promotionSubmissionDetail(item) {
+  return `
+    <div class="detail-heading">
+      <div class="detail-kicker">${launchOrigin(item)}<span class="case-source">${text(item.project)}</span></div>
+      <h1 id="case-title" tabindex="-1">${text(item.title)}</h1>
+    </div>
+    <article class="case-story" aria-label="사례 내용">
+      <div class="detail-outcome">
+        <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
+        <section class="story-section story-evidence result-proof"><h2>작성자가 남긴 결과</h2><p>${text(item.result)}</p></section>
+      </div>
+      <section class="sources">
+        <h2>홍보 원문과 서비스</h2>
+        <ul class="section-sources">
+          <li>${sourceLink(item.source, true)}</li>
+          <li>${sourceLink(['서비스 방문', item.serviceUrl], true)}</li>
+        </ul>
+      </section>
+    </article>`;
+}
+
 function measurementContext(item, missing) {
   return `<dl class="measurement-context">
     <div><dt>측정 기간</dt><dd>${text(item.period || missing)}</dd></div>
@@ -120,7 +148,7 @@ function explorationDetail(item) {
     </div>`;
   return `
     <div class="detail-heading">
-      <div class="detail-kicker"><span class="category-tag">${text(caseCategoryLabel(item))}</span><span class="case-source">${text(item.project)}</span></div>
+      <div class="detail-kicker">${item.area === 'launch' ? launchOrigin(item) : ''}<span class="category-tag">${text(caseCategoryLabel(item))}</span><span class="case-source">${text(item.project)}</span></div>
       <h1 id="case-title" tabindex="-1">${text(item.title)}</h1>
     </div>
     <article class="case-story" aria-label="사례 내용">

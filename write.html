@@ -42,9 +42,31 @@
       <div class="write-actions"><button type="submit" class="search-submit">미리보기</button><span>작성 중인 글은 이 브라우저에 저장돼요.</span></div>
     </form>
 
+    <form class="write-form" id="promotion-form" hidden>
+      <label for="promotion-project">서비스 이름
+        <input id="promotion-project" name="project" maxlength="80" required>
+      </label>
+      <label for="promotion-title">사례 제목
+        <input id="promotion-title" name="title" maxlength="100" placeholder="예. 앱 데모를 올리고 첫 댓글에 설치 링크를 달았다" required>
+      </label>
+      <label for="promotion-service-url">서비스 링크
+        <input id="promotion-service-url" name="serviceUrl" type="url" pattern="https://.+" maxlength="2048" placeholder="서비스 홈페이지 또는 앱 스토어 링크" required>
+      </label>
+      <label for="promotion-post-url">홍보 글 링크
+        <input id="promotion-post-url" name="promotionUrl" type="url" pattern="https://.+" maxlength="2048" placeholder="Threads, Instagram, 블로그 등 실제로 올린 글" required>
+      </label>
+      <label for="promotion-action">어떻게 홍보했나요?
+        <textarea id="promotion-action" name="action" maxlength="900" rows="4" placeholder="어떤 내용을 올렸고, 링크는 어디에 뒀는지 적어주세요." required></textarea>
+      </label>
+      <label for="promotion-result">어떤 결과가 있었나요? <small>선택</small>
+        <textarea id="promotion-result" name="result" maxlength="700" rows="3" placeholder="예. 글을 올린 뒤 하루 동안 조회 80회, 가입 0건"></textarea>
+      </label>
+      <div class="write-actions"><button type="submit" class="search-submit">미리보기</button><span>작성 중인 글은 이 브라우저에 저장돼요.</span></div>
+    </form>
+
     <section id="case-preview" class="write-preview" hidden aria-labelledby="preview-title">
       <div class="write-preview-heading">
-        <span class="badge badge-verified">개인 기록</span>
+        <span class="badge badge-verified" id="preview-origin">개인 기록</span>
         <h2 id="preview-title" tabindex="-1"></h2>
         <p id="preview-info" class="metadata"></p>
       </div>
