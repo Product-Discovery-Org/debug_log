@@ -240,44 +240,55 @@ class ExternalCasesTests(unittest.TestCase):
         self.assertEqual(list(external.feed_items(blog, rss(("일상", f"https://{blog.host}/entry/daily")))), [])
         self.assertEqual(len(list(external.feed_items(blog, rss(("앱 출시", f"https://{blog.host}/entry/launch"))))), 1)
 
-    def test_launch_recaps_group_blog_links_without_reopening_reviewed_cases(self):
+    def test_launch_recaps_publish_legacy_candidates_and_dedupe_threads(self):
         first, existing = launch_recaps.PROJECTS
+        external.initialize()
+        self.execute("CREATE TABLE external_recap_evidence (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+        for project in (first, existing):
+            case_id, url = external.candidate_identity(project.articles[0][1])
+            external.insert_candidates([(case_id, url, project.title)], "개발자 출시 수기", NOW.date().isoformat())
+            self.execute("INSERT INTO external_recap_evidence VALUES (?, ?)", case_id, "{}")
         pages = {
             first.articles[0][1]: (
-                '<a href="https://threads.net/@hiio420.official/post/First?q=1">첫 <b>소개</b></a>'
+                '<a href="https://threads.net/@hiio420.official/post/DeiprZhD5iH?q=1">첫 <b>소개</b></a>'
                 '<a href="https://www.threads.com/@hiio420.official">프로필</a>'
                 '<a href="https://www.threads.com/@another/post/Foreign">다른 작성자</a>'
                 '<a href="https://blog.threads.com/@hiio420.official/post/WrongHost">다른 호스트</a>'
             ),
             first.articles[1][1]: (
-                '<a href="https://www.threads.com/@HIIO420.official/post/First">중복</a>'
-                '<blockquote data-text-post-permalink="https://www.threads.com/@hiio420.official/post/Later"/>'
+                '<a href="https://www.threads.com/@HIIO420.official/post/DeiprZhD5iH">중복</a>'
+                '<blockquote data-text-post-permalink="https://www.threads.com/@hiio420.official/post/DewUd7sj3t9"/>'
             ),
             existing.articles[0][1]: (
-                '<a href="https://threads.com/@berich.korea/post/Card">첫 카드</a>'
-                '<a href="https://threads.com/@berich.korea/post/Video">후속 영상</a>'
+                '<a href="https://threads.net/@berich.korea/post/DePIrymkrBn">첫 카드</a>'
+                '<a href="https://threads.com/@berich.korea/post/DePNSjDAQyf">후속 영상</a>'
             ),
         }
         result = launch_recaps.run_daily(pages.__getitem__, NOW)
-        self.assertEqual(result, {"status": "ok", "queued": 2, "posts": 4})
+        self.assertEqual(result, {"status": "ok", "published": 1, "linksAdded": 4})
         self.assertEqual(launch_recaps.run_daily(pages.__getitem__, NOW)["status"], "already_run")
-        candidates = {item["title"]: item for item in external.pending_cases()}
-        new = candidates[first.title]
-        self.assertEqual(new["recap"]["posts"], [
-            ["첫 소개", "https://www.threads.com/@hiio420.official/post/First"],
-            ["Threads 원문", "https://www.threads.com/@hiio420.official/post/Later"],
-        ])
-        self.assertEqual(candidates[existing.title]["recap"]["existingCase"], "vividlife-threads")
-        self.assertFalse(any(item["id"] in {record["id"] for record in candidates.values()} for item in public_cases()))
-        with self.assertRaisesRegex(ValueError, "기존 사례"):
-            external.review_candidate(candidates[existing.title]["id"], "publish", STORY)
-        with self.assertRaisesRegex(ValueError, "과정"):
-            external.review_candidate(new["id"], "publish", STORY)
-        external.review_candidate(new["id"], "reject", {})
-        self.assertEqual(launch_recaps.run_daily(pages.__getitem__, NOW + timedelta(days=1))["queued"], 0)
-        self.assertEqual([item["title"] for item in external.pending_cases()], [existing.title])
+        self.assertEqual(external.pending_cases(), [])
 
-    def test_unavailable_recap_allows_retry_without_losing_collected_links(self):
+        new, = [case for case in public_cases() if case.get("project") == first.title]
+        self.assertEqual([step["sources"][0] for step in new["timeline"]], [
+            ["첫 소개", "https://www.threads.com/@hiio420.official/post/DeiprZhD5iH"],
+            ["Threads 원문", "https://www.threads.com/@hiio420.official/post/DewUd7sj3t9"],
+        ])
+        self.assertEqual([step["date"] for step in new["timeline"]], ["게시일 미확인"] * 2)
+        self.assertEqual(new["references"], [list(first.articles[1])])
+        self.assertIn("zero", {metric["state"] for metric in new["metrics"]})
+        vivid, = [case for case in public_cases() if case.get("project") == existing.title]
+        self.assertEqual(vivid["id"], "vividlife-threads")
+        self.assertEqual(vivid["references"], [
+            ["후속 영상", "https://www.threads.com/@berich.korea/post/DePNSjDAQyf"],
+        ])
+        self.assertEqual(launch_recaps.run_daily(pages.__getitem__, NOW + timedelta(days=1)),
+                         {"status": "ok", "published": 0, "linksAdded": 0})
+        remove_case(new["id"])
+        self.assertEqual(launch_recaps.run_daily(pages.__getitem__, NOW + timedelta(days=2))["published"], 0)
+        self.assertFalse(any(case["id"] == new["id"] for case in public_cases()))
+
+    def test_unavailable_recap_allows_retry_and_never_revives_rejected_case(self):
         first, existing = launch_recaps.PROJECTS
 
         def fetch(url):
@@ -286,10 +297,15 @@ class ExternalCasesTests(unittest.TestCase):
             post = "First" if url == first.articles[0][1] else "Later"
             return f'<a href="https://threads.net/@hiio420.official/post/{post}">기록</a>'
 
+        external.initialize()
+        case_id, url = external.candidate_identity(first.articles[0][1])
+        external.insert_candidates([(case_id, url, first.title)], "개발자 출시 수기", NOW.date().isoformat())
+        external.review_candidate(case_id, "reject", {})
         result = launch_recaps.run_daily(fetch, NOW)
-        self.assertEqual(result, {"status": "partial", "queued": 1, "posts": 2})
-        self.assertEqual(launch_recaps.run_daily(fetch, NOW)["queued"], 0)
-        self.assertEqual(len(external.pending_cases()[0]["recap"]["posts"]), 2)
+        self.assertEqual(result, {"status": "partial", "published": 0, "linksAdded": 0})
+        self.assertEqual(launch_recaps.run_daily(fetch, NOW)["status"], "partial")
+        self.assertEqual(launch_timeline.recap_sources_by_case(), {})
+        self.assertFalse(any(item["id"] == case_id for item in public_cases()))
 
     def test_project_publication_and_append_across_sources(self):
         first = step("development", "2026-10-01", "https://blog.example.com/build")

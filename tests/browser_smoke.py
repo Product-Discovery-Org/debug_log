@@ -92,12 +92,15 @@ def local_fixture():
                 now=datetime(2026, 12, 7, 9, tzinfo=external_cases.SEOUL),
             )
         def collect_recaps():
-            accounts = {url: project.account for project in launch_recaps.PROJECTS for _, url in project.articles}
-
             def fixture_recap(url):
+                if "aiweekly.app" in url:
+                    return (
+                        '<a href="https://threads.net/@hiio420.official/post/DeiprZhD5iH">첫 소개</a>'
+                        '<a href="https://threads.net/@hiio420.official/post/DewUd7sj3t9">후속 글</a>'
+                    )
                 return (
-                    f'<a href="https://threads.net/@{accounts[url]}/post/First">첫 소개</a>'
-                    f'<a href="https://threads.net/@{accounts[url]}/post/Later">후속 글</a>'
+                    '<a href="https://threads.net/@berich.korea/post/DePIrymkrBn">첫 카드</a>'
+                    '<a href="https://threads.net/@berich.korea/post/DePNSjDAQyf">후속 영상</a>'
                 )
 
             return launch_recaps.run_daily(
@@ -183,7 +186,7 @@ def manage_and_write(page, base):
     assert response.json()["external"]["queued"] == 1
     assert response.json()["collected"] == 0
     assert response.json()["threads"]["status"] == "not_configured"
-    assert response.json()["recaps"] == {"status": "ok", "queued": 2, "posts": 4}
+    assert response.json()["recaps"] == {"status": "ok", "published": 1, "linksAdded": 4}
     retry = page.request.get(base + "/api/crawl", headers={"Authorization": f"Bearer {TOKEN}"}).json()
     assert retry["external"]["alreadyRun"] and retry["alreadyRun"]
     assert not any(item["title"] == "검토 대기 출시 기록" for item in page.request.get(base + "/api/community/public-cases").json())
@@ -300,23 +303,30 @@ def threads_candidates(page, base):
     )
 
 
-def recap_candidates(page, base):
+def published_recaps(page, base):
     page.goto(base + "/review.html")
     page.get_by_label("운영자 접근 키").fill(TOKEN)
     page.get_by_role("button", name="관리 목록 열기").click()
-    page.get_by_role("button", name="출시 수기에서 원문 모으기").click()
+    page.get_by_role("button", name="출시 수기 수집 및 공개").click()
     expect(page.get_by_text("오늘은 이미 출시 수기를 확인했어요.")).to_be_visible()
-    page.get_by_role("button", name="나가는돈", exact=True).click()
-    expect(page.locator("#recap-evidence a")).to_have_count(4)
-    expect(page.locator("#candidate-steps [data-step=url]").first).to_have_value(
-        "https://www.threads.com/@hiio420.official/post/First",
+    expect(page.locator("#external-list")).not_to_contain_text("나가는돈")
+    expect(page.locator("#external-list")).not_to_contain_text("VividLife")
+
+    page.goto(base + "/#launch")
+    page.get_by_role("link", name=re.compile("앱 이름을 두 번째 글")).click()
+    expect(page.get_by_role("heading", name="개발·출시·홍보 과정")).to_be_visible()
+    expect(page.get_by_role("link", name="첫 소개")).to_have_attribute(
+        "href", "https://www.threads.com/@hiio420.official/post/DeiprZhD5iH",
     )
-    expect(page.locator("#candidate-steps [data-step=date]").first).to_have_value("")
-    page.get_by_role("button", name="VividLife", exact=True).click()
-    expect(page.get_by_text("팔로워는 98명이었어요.", exact=False)).to_be_visible()
-    expect(page.get_by_role("button", name="검토 완료 및 공개")).to_be_hidden()
-    page.get_by_role("button", name="기존 프로젝트 열기").click()
-    expect(page.get_by_role("heading", name="이 프로젝트에 원문 추가")).to_be_visible()
+    expect(page.get_by_role("link", name="후속 글")).to_have_attribute(
+        "href", "https://www.threads.com/@hiio420.official/post/DewUd7sj3t9",
+    )
+    page.goto(base + "/#launch")
+    page.get_by_role("link", name=re.compile("만든 이유를 카드로 소개")).click()
+    expect(page.get_by_text("팔로워는 98명이었다.", exact=False)).to_be_visible()
+    expect(page.get_by_role("link", name="후속 영상")).to_have_attribute(
+        "href", "https://www.threads.com/@berich.korea/post/DePNSjDAQyf",
+    )
 
 
 def smoke(base, local=False):
@@ -331,7 +341,7 @@ def smoke(base, local=False):
             manage_and_write(page, base)
             projects_from_links(page, base)
             threads_candidates(page, base)
-            recap_candidates(page, base)
+            published_recaps(page, base)
         else:
             assert page.request.get(base + "/api/review?action=pending").status == 401
             assert page.request.get(base + "/api/crawl").status == 401
