@@ -52,9 +52,9 @@ const areaCopy = {
     resultsTitle: '홍보 사례 탐색',
     image: 'images/promotion-hero.jpg',
     intro: '첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.',
-    placeholder: '예. 첫 사용자 모으기, 가입 0건',
+    placeholder: '예. 스레드에 글을 올렸는데 댓글이 없어요',
     queryLabel: '홍보 고민, 방식 또는 서비스 검색',
-    quick: [],
+    quick: ['첫 홍보 글이 막혀요', '댓글이 안 달려요', '팔로워가 적어요', '조회는 나오는데 설치가 안 돼요'],
     guide: '',
   },
 };
@@ -165,10 +165,8 @@ function parsePromotionSearch(query) {
   if (/^(?:후속 홍보|후속 글)(?: 방법| 사례)?$/u.test(phrase)) return { topic: 'followup' };
   if (/^(?:유입 전환|전환)(?: 기록| 사례)?$/u.test(phrase)) return { topic: 'conversion' };
 
-  if (/^(?:조회|노출).*(?:설치|다운로드)/u.test(phrase)) {
-    return { kind: 'download', preferViews: true };
-  }
-  return { phrase: promotionText(query) };
+  const situation = promotionSituation(query);
+  return situation ? { situation } : { phrase: promotionText(query) };
 }
 
 function metricMatches(metric, search) {
@@ -176,25 +174,28 @@ function metricMatches(metric, search) {
     && (search.state ? metric.state === search.state : hasObservedValue(metric));
 }
 
-function promotionScore(item, search) {
+function promotionMatch(item, search) {
+  if (search.situation) return matchPromotionSituation(item, search.situation);
   if (search.kind) {
-    if (!item.metrics?.some(metric => metricMatches(metric, search))) return 0;
-    return search.preferViews && item.metrics.some(metric => metric.kind === 'views' && hasObservedValue(metric)) ? 3 : 1;
+    const metric = item.metrics?.find(entry => metricMatches(entry, search));
+    return metric ? { score: 1, reason: `${metric.label} ${metricValue(metric)}` } : { score: 0 };
   }
   if (search.topic) {
     const fits = launchTopicsByKey[search.topic](item);
     const userRecruitment = search.firstUser && /(?:첫|초기)\s*(?:사용자|고객|유저)|(?:사용자|고객|유저)\s*모집/u.test(caseSearchText(item));
-    return userRecruitment ? 3 : fits ? 1 : 0;
+    if (userRecruitment) return { score: 3, reason: '첫 사용자 모집을 다룬 사례' };
+    return fits ? { score: 1, reason: `${legacyTopics[search.topic]}을 다룬 사례` } : { score: 0 };
   }
-  if (!search.phrase) return 1;
+  if (!search.phrase) return { score: 1 };
   const words = promotionText(caseSearchText(item));
-  if (!matchesWords(words, search.phrase, promotionSearchFiller)) return 0;
-  if (promotionText(item.project ?? '').includes(search.phrase)) return 4;
-  return promotionText(item.title).includes(search.phrase) ? 3 : 1;
+  if (!matchesWords(words, search.phrase, promotionSearchFiller)) return { score: 0 };
+  if (promotionText(item.project ?? '').includes(search.phrase)) return { score: 4, reason: '서비스 이름이 검색어와 일치' };
+  if (promotionText(item.title).includes(search.phrase)) return { score: 3, reason: '사례 제목이 검색어와 일치' };
+  return { score: 1, reason: '사례 내용이 검색어와 일치' };
 }
 
-function card(item, route, promotionSearch) {
-  if (promotionSearch && (item.metrics || isPromotionSubmission(item))) return launchCard(item, route, promotionSearch);
+function card(item, route, promotionSearch, reason) {
+  if (promotionSearch && (item.metrics || isPromotionSubmission(item))) return launchCard(item, route, promotionSearch, reason);
   if (item.metrics) return evidenceCard(item, route);
   const snippet = item.cardSummary || suggestedCardSummary(item.situation);
   const note = item.status === 'open' && (item.remaining || item.limit)
@@ -239,7 +240,7 @@ function evidenceCard(item, route) {
     </article>`;
 }
 
-function launchCard(item, route, search) {
+function launchCard(item, route, search, reason) {
   const metrics = item.metrics ?? [];
   const lead = metrics.find(metric => metricMatches(metric, search)) ?? metrics[0];
   const remaining = metrics.filter(metric => metric !== lead);
@@ -261,6 +262,7 @@ function launchCard(item, route, search) {
           </div>
         </div>
         <div class="card-heading"><h3>${text(item.title)}</h3></div>
+        ${reason ? `<p class="launch-match-reason"><strong>추천 이유</strong> ${text(reason)}</p>` : ''}
         <div class="launch-card-action">
           <span>실제로 한 일</span>
           <p>${text(item.action)}</p>
@@ -324,7 +326,7 @@ function renderArea(area) {
   document.querySelector('#browse-launch').hidden = !isLaunch;
   document.querySelector('#hero-search').hidden = isLaunch;
   document.querySelector('#results-search').hidden = !isLaunch;
-  document.querySelector(isLaunch ? '#results-search' : '#hero-search').prepend(form);
+  document.querySelector(isLaunch ? '#results-search' : '#hero-search').prepend(form, quickSearch);
   document.querySelector('#category-control').hidden = isLaunch;
   const writeAction = document.querySelector('#write-action');
   writeAction.textContent = isLaunch ? '내 홍보 사례 올리기' : '내 사례 쓰기';
@@ -391,8 +393,8 @@ function render() {
         && (!route.status || item.status === route.status);
     }).map(item => ({
       item,
-      score: promotionSearch ? promotionScore(item, promotionSearch)
-        : Number(!phrase || matchesWords(searchable(caseSearchText(item)), phrase, aiSearchFiller)),
+      ...(promotionSearch ? promotionMatch(item, promotionSearch)
+        : { score: Number(!phrase || matchesWords(searchable(caseSearchText(item)), phrase, aiSearchFiller)) }),
     })).filter(result => result.score > 0).sort((a, b) => b.score - a.score);
     resultsTitle.textContent = route.query ? '검색 결과' : areaCopy[route.area].resultsTitle;
     document.querySelector('#result-count').textContent = dataState === 'loading' ? '불러오는 중' : `${matching.length}건`;
@@ -400,7 +402,7 @@ function render() {
     notice.textContent = dataState === 'partial' ? '일부 사례를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'
       : route.id && dataState === 'ready' ? '이 사례를 찾을 수 없어요.' : '';
     notice.hidden = !notice.textContent;
-    list.innerHTML = matching.map(({ item }) => card(item, route, promotionSearch)).join('');
+    list.innerHTML = matching.map(({ item, reason }) => card(item, route, promotionSearch, reason)).join('');
     list.hidden = matching.length === 0;
     empty.hidden = matching.length !== 0 || dataState !== 'ready';
 

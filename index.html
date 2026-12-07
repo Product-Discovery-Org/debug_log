@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="cases.js"></script>
   <script defer src="case-view.js"></script>
+  <script defer src="promotion-search.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="explore-page" data-area="launch">
@@ -37,7 +38,7 @@
             <p class="hero-intro" id="area-intro">첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.</p>
             <button class="hero-action search-submit" id="browse-launch" type="button">홍보 사례 보기 <span aria-hidden="true">↓</span></button>
             <div id="hero-search" hidden>
-              <div class="quick-search" id="quick-search" aria-label="검색 예시"></div>
+              <div class="quick-search" id="quick-search" role="group" aria-label="검색 예시"></div>
             </div>
           </div>
           <div class="hero-media" aria-hidden="true">
@@ -56,7 +57,7 @@
             <form id="search-form" class="search" role="search">
               <label class="sr-only" for="query">홍보 고민, 방식 또는 서비스 검색</label>
               <span class="search-icon" aria-hidden="true"></span>
-              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 첫 사용자 모으기, 가입 0건">
+              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="예. 스레드에 글을 올렸는데 댓글이 없어요">
               <button type="submit" class="search-submit">검색</button>
             </form>
           </div>

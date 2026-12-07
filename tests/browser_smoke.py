@@ -152,6 +152,30 @@ def explore(page, base):
     expect(page.locator("#result-count")).to_have_text(re.compile(r"^(?:[5-9]|\d{2,})건$"))
     expect(page.locator("#case-list").get_by_text("숏폼 5개", exact=False)).to_have_count(0)
     expect(page.locator("#results-search #search-form")).to_be_visible()
+    prompts = page.locator("#results-search #quick-search")
+    comment_prompt = prompts.get_by_role("button", name="댓글이 안 달려요", exact=True)
+    comment_prompt.click()
+    expect(page.locator("#query")).to_have_value("댓글이 안 달려요")
+    expect(comment_prompt).to_have_attribute("aria-pressed", "true")
+    first_result = page.locator("#case-list .launch-card").first
+    expect(first_result.locator(".case-source")).to_have_text("영업손자병법")
+    expect(first_result.locator(".launch-match-reason")).to_contain_text("답글 0개가 확인된 글")
+    prompts.get_by_role("button", name="팔로워가 적어요", exact=True).click()
+    expect(page.locator("#case-list .case-card").filter(has_text="VividLife")
+           .locator(".launch-match-reason")).to_contain_text("팔로워 98명")
+    for query, project, reason in (
+        ("쓰레드에서 기능 영상을 두 번 올렸는데 반응이 거의 없어요", "Cuelight 큐라이트", "영상·시연을 올린 사례"),
+        ("팔로워도 적고 댓글이 안 달려요", "영업손자병법", "팔로워 0명"),
+        ("댓글 0개", "영업손자병법", "답글 0개가 확인된 글"),
+    ):
+        page.locator("#query").fill(query)
+        page.get_by_role("button", name="검색", exact=True).click()
+        expect(first_result.locator(".case-source")).to_have_text(project)
+        expect(first_result.locator(".launch-match-reason")).to_contain_text(reason)
+    expect(page.locator("#case-list .launch-card")).to_have_count(1)
+    page.locator("#query").fill("")
+    page.get_by_role("button", name="검색", exact=True).click()
+    expect(page.locator(".launch-match-reason")).to_have_count(0)
     memory = page.locator("#case-list .case-card").filter(has_text="me:mory")
     expect(memory.get_by_text("실제로 한 일", exact=True)).to_be_visible()
     expect(memory.get_by_text("관측 결과", exact=True)).to_be_visible()

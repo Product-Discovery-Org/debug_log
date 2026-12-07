@@ -456,12 +456,21 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 #results-search { width: min(100%, 405px); }
 #results-search .search { min-height: 49px; margin: 0; box-shadow: none; border-radius: 8px; }
 #results-search .search-submit { font-size: .92rem; padding: 6px 13px; }
+#results-search .quick-search { gap: 6px; margin-top: 8px; }
+#results-search .quick-search button { min-height: 32px; text-align: left; }
 .explore-page[data-area='launch'] .result-bar { margin-bottom: 18px; }
 
 .launch-card .case-link { padding: 19px; }
 .launch-card .case-source { color: var(--accent); }
 .launch-card .category-tag { color: var(--muted); border-color: var(--line); }
 .launch-card .card-heading h3 { font-size: clamp(1.16rem, 1.65vw, 1.34rem); }
+.launch-match-reason {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: .83rem;
+  overflow-wrap: anywhere;
+}
+.launch-match-reason strong { margin-right: 3px; color: var(--accent); }
 .launch-card-action { margin-top: 14px; }
 .launch-card-action > span, .launch-card-results > span { color: var(--muted); font-size: .75rem; font-weight: 750; }
 .launch-card-action p {
