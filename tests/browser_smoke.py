@@ -1,0 +1,227 @@
+"""Read-only smoke on a deployed URL, or full browser workflow with temporary SQLite."""
+
+from argparse import ArgumentParser
+from contextlib import contextmanager, ExitStack
+from datetime import datetime
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import sys
+from threading import Lock, Thread
+from urllib.parse import urlsplit
+from unittest.mock import patch
+
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from api import community_endpoint, crawl, review
+import external_cases
+import github_cases
+import production_store
+from test_external_cases import rss, URL
+
+
+TOKEN = "browser-fixture-only"
+
+
+class Fixture(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def route(self, method):
+        path = urlsplit(self.path).path
+        api = review.handler if path == "/api/review" else (
+            crawl.handler if path == "/api/crawl" else (
+                community_endpoint.handler if path.startswith("/api/community/") else None
+            )
+        )
+        if api:
+            target = object.__new__(api)
+            target.__dict__.update(self.__dict__)
+            # Vercel terminates HTTPS. Only this loopback fixture translates its HTTP origin.
+            local_origins = self.headers.get_all("Origin") or []
+            if local_origins == [f"http://{self.headers.get('Host')}"]:
+                self.headers.replace_header("Origin", f"https://{self.headers.get('Host')}")
+            getattr(target, method)()
+        elif method == "do_GET":
+            super().do_GET()
+        else:
+            self.send_error(405)
+
+    def do_GET(self):
+        self.route("do_GET")
+
+    def do_POST(self):
+        self.route("do_POST")
+
+
+@contextmanager
+def local_fixture():
+    with ExitStack() as cleanup:
+        db = sqlite3.connect(":memory:", check_same_thread=False)
+        cleanup.callback(db.close)
+        db.executescript((ROOT / "schema.sql").read_text())
+        lock = Lock()
+
+        def execute(query, *params):
+            with lock, db:
+                return db.execute(query, params).fetchall()
+
+        for module in (production_store, github_cases):
+            cleanup.enter_context(patch.object(module, "execute", execute))
+        cleanup.enter_context(patch.dict(os.environ, {"DEBUGLOG_REVIEW_TOKEN": TOKEN, "CRON_SECRET": TOKEN}))
+        cleanup.enter_context(patch.object(github_cases, "candidates", return_value=[]))
+        fake_feed = lambda url: rss(("검토 대기 출시 기록", URL)) if url == external_cases.FEEDS[0].url else rss()
+        cleanup.enter_context(patch.object(crawl, "run_external", lambda: external_cases.run_daily(
+            fake_feed, now=datetime(2026, 12, 7, 9, tzinfo=external_cases.SEOUL),
+        )))
+        server = cleanup.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), partial(Fixture, directory=ROOT)))
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        cleanup.callback(thread.join)
+        cleanup.callback(server.shutdown)
+        yield f"http://127.0.0.1:{server.server_port}"
+
+
+def explore(page, base):
+    page.goto(base + "/")
+    nav = page.get_by_role("navigation", name="탐색 영역")
+    expect(nav.get_by_role("link", name="AI 에이전트")).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("heading", name="운영자 테스트 결제가 고객 판매로 집계됐다")).to_be_visible()
+    page.locator("#category").select_option("marketing")
+    expect(page.locator("#result-count")).to_have_text("2건")
+    page.get_by_role("link", name=re.compile("운영자 테스트 결제가")).click()
+    expect(page.locator("#case-title")).to_be_focused()
+    expect(page.locator("#detail").get_by_text("0건", exact=True)).to_be_visible()
+    expect(page.locator("#detail").get_by_text("미실행", exact=True)).to_be_visible()
+    expect(page.locator("#detail").get_by_text("집계 대상·모수", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile("Automaton 운영 실험 회고"))).to_have_attribute(
+        "href", "https://automatonagency.com/insights/autonomous-agent-revenue-experiment-teardown",
+    )
+    page.get_by_role("link", name="사례 목록으로").click()
+    expect(page.locator("#category")).to_have_value("marketing")
+
+    nav.get_by_role("link", name="출시·홍보").click()
+    expect(page).to_have_url(base + "/#launch")
+    expect(page.locator("#result-count")).to_have_text(re.compile(r"^(?:[8-9]|\d{2,})건$"))
+    page.locator("#category").select_option("solo")
+    page.locator("#query").fill("뽐뿌")
+    page.get_by_role("button", name="검색", exact=True).click()
+    expect(page.locator("#result-count")).to_have_text("1건")
+    page.get_by_role("link", name=re.compile("숏폼 5개")).click()
+    expect(page.locator("#detail").get_by_text("0건", exact=True)).to_be_visible()
+    expect(page.locator("#detail").get_by_text("200건", exact=True)).to_be_visible()
+    expect(page.locator("#detail").get_by_text("미공개", exact=True)).to_be_visible()
+    expect(page.locator("#detail").get_by_text("실사용", exact=True)).to_be_visible()
+    page.reload()
+    expect(page.get_by_role("heading", name=re.compile("숏폼 5개"))).to_be_visible()
+    page.get_by_role("link", name="검색 결과로").click()
+    expect(page.locator("#category")).to_have_value("solo")
+    expect(page.locator("#query")).to_have_value("뽐뿌")
+    expect(page.locator("#case-list a").first).to_be_focused()
+    page.goto(base + "/#case/swimie-threads")
+    expect(nav.get_by_role("link", name="출시·홍보")).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("link", name=re.compile("Swimie Instagram"))).to_have_attribute("href", re.compile("^https://www.instagram.com/"))
+
+    page.goto(base + "/#case/verification-gate")
+    expect(page.get_by_role("heading", name="검증 근거 없이 완료로 넘어감")).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile("수정 PR #351"))).to_be_visible()
+    nav.get_by_role("link", name="AI 에이전트").click()
+    page.get_by_role("button", name="검증 없는 완료").click()
+    expect(page.get_by_role("heading", name="검증 근거 없이 완료로 넘어감")).to_be_visible()
+    page.locator("#status").select_option("verified")
+    expect(page.get_by_role("heading", name="검증 근거 없이 완료로 넘어감")).to_be_visible()
+    page.get_by_role("button", name="개인 사례", exact=True).click()
+    expect(page.get_by_role("heading", name="조건에 맞는 사례가 없어요")).to_be_visible()
+
+
+def manage_and_write(page, base):
+    assert page.request.get(base + "/api/review?action=pending").status == 401
+    assert page.request.get(base + "/api/crawl").status == 401
+    response = page.request.get(base + "/api/crawl", headers={"Authorization": f"Bearer {TOKEN}"})
+    assert response.ok, response.text()
+    assert response.json()["external"]["queued"] == 1
+    assert response.json()["collected"] == 0
+    retry = page.request.get(base + "/api/crawl", headers={"Authorization": f"Bearer {TOKEN}"}).json()
+    assert retry["external"]["alreadyRun"] and retry["alreadyRun"]
+    assert not any(item["title"] == "검토 대기 출시 기록" for item in page.request.get(base + "/api/community/public-cases").json())
+    page.goto(base + "/review.html")
+    page.get_by_label("운영자 접근 키").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    page.get_by_role("button", name="검토 대기 출시 기록").click()
+    page.get_by_label("탐색 영역").select_option("launch")
+    page.get_by_label("사례 분류").select_option("solo")
+    for name, value in {
+        "project": "브라우저 테스트 프로젝트", "situation": "테스트 상황", "action": "원문에 적힌 게시",
+        "result": "가입 증가가 관측되지 않음", "period": "하루", "denominator": "게시물 1개", "scope": "실사용은 미공개",
+    }.items():
+        page.locator(f"#external-form [name={name}]").fill(value)
+    page.locator("[data-metric=kind]").select_option("signup")
+    page.locator("[data-metric=label]").fill("신규 가입")
+    page.locator("[data-metric=state]").select_option("zero")
+    page.get_by_role("checkbox").check()
+    page.get_by_role("button", name="검토 완료 및 공개").click()
+    expect(page.get_by_text("검토한 사례를 공개했어요.")).to_be_visible()
+    record = next(item for item in page.request.get(base + "/api/community/public-cases").json() if item["title"] == "검토 대기 출시 기록")
+    assert record["action"] == "원문에 적힌 게시"
+    page.goto(base + f"/#case/{record['id']}")
+    expect(page.locator("#detail").get_by_text("0건", exact=True)).to_be_visible()
+    page.locator(".participate a").click()
+    expect(page.locator("#write-origin")).to_have_text(record["title"])
+    page.locator("#case-symptom").fill("직접 쓴 출시 사례")
+    page.locator("[name=situation]").fill("첫 사용자를 모집하며 직접 확인한 상황입니다.")
+    page.locator("#case-form button[type=submit]").click()
+    page.locator("#publish-case").click()
+    expect(page).to_have_url(re.compile(r"/index.html#case/community-"))
+    expect(page.get_by_role("heading", name="직접 쓴 출시 사례")).to_be_visible()
+    expect(page.get_by_role("navigation", name="탐색 영역").get_by_role("link", name="출시·홍보")).to_have_attribute("aria-current", "page")
+    page.goto(base + "/review.html")
+    page.get_by_label("운영자 접근 키").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    page.get_by_role("button", name=record["title"]).click()
+    expect(page.get_by_role("heading", name=record["title"])).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="글 삭제").click()
+    expect(page.get_by_text("사이트에서 글을 삭제했어요.")).to_be_visible()
+    assert not any(item["id"] == record["id"] for item in page.request.get(base + "/api/community/public-cases").json())
+
+
+def smoke(base, local=False):
+    with sync_playwright() as p:
+        chromium = shutil.which("chromium")
+        browser = p.chromium.launch(executable_path=chromium)
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        explore(page, base)
+        if local:
+            manage_and_write(page, base)
+        else:
+            assert page.request.get(base + "/api/review?action=pending").status == 401
+            assert page.request.get(base + "/api/crawl").status == 401
+        page.set_viewport_size({"width": 360, "height": 800})
+        page.goto(base + "/#launch")
+        expect(page.get_by_role("heading", name=re.compile("첫 사용자를"))).to_be_visible()
+        expect(page.get_by_role("heading", name=re.compile("숏폼 5개")).first).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile page overflows"
+        assert not errors, errors
+        browser.close()
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url")
+    options = parser.parse_args()
+    if options.base_url:
+        smoke(options.base_url.rstrip("/"))
+    else:
+        with local_fixture() as local_url:
+            smoke(local_url, local=True)
+    print("Browser smoke passed (desktop, mobile, and " + ("local writes/review" if not options.base_url else "production read-only") + ")")
