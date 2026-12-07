@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+tone_instructions: >-
+  사용자나 운영에 실질적인 영향이 있는 문제만 한국어로 설명합니다.
+  발생 조건, 영향, 수정 방향을 간결하게 적고 사소한 스타일 및 리팩터링 제안은 생략합니다.
+reviews:
+  profile: quiet
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*"
+      instructions: |-
+        중대한 로직 오류, 성능 저하, 보안 취약점을 우선해 리뷰합니다.
+        검색과 추천의 회귀, 관측값 0과 미확인 수치의 혼동, 사례 공개·검토·중복 제거 과정의 데이터 불일치를 확인합니다.
+        불필요한 반복 조회, 데이터 증가에 따라 커지는 처리 비용, 외부 API 호출 폭증 등 실제 부하에 영향이 있는 성능 문제를 확인합니다.
+        운영자 인증과 권한, 외부 링크와 사용자 입력 검증, 스크립트 삽입, 비밀 값이나 비공개 데이터 노출을 확인합니다.
+        확인 가능한 발생 조건과 영향이 있는 문제만 보고합니다. 서식, 네이밍 취향, 동작 차이 없는 리팩터링, 미미한 최적화는 생략합니다.

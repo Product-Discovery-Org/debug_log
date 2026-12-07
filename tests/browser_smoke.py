@@ -126,8 +126,12 @@ def explore(page, base):
     expect(page.locator("#area-image")).to_have_attribute("src", "images/promotion-hero.jpg")
     expect(page.locator("#area-image")).to_have_js_property("complete", True)
     assert page.locator("#area-image").evaluate("(image) => image.naturalWidth > 0")
-    page.get_by_role("button", name="홍보 사례 보기").click()
-    expect(page.locator("#results-title")).to_be_focused()
+    browse = page.get_by_role("button", name="홍보 사례 보기")
+    browse.focus()
+    browse.press("Enter")
+    search_title = page.locator("#promotion-search-title")
+    expect(search_title).to_be_focused()
+    expect(search_title).to_have_css("outline-style", "solid")
     nav.get_by_role("link", name="AI 에이전트").click()
     expect(page).to_have_url(base + "/#ai")
     expect(nav.get_by_role("link", name="AI 에이전트")).to_have_attribute("aria-current", "page")
@@ -152,6 +156,33 @@ def explore(page, base):
     expect(page.locator("#result-count")).to_have_text(re.compile(r"^(?:[5-9]|\d{2,})건$"))
     expect(page.locator("#case-list").get_by_text("숏폼 5개", exact=False)).to_have_count(0)
     expect(page.locator("#results-search #search-form")).to_be_visible()
+    prompts = page.locator("#results-search #quick-search")
+    comment_prompt = prompts.get_by_role("button", name="댓글이 안 달려요", exact=True)
+    comment_prompt.click()
+    expect(page.locator("#query")).to_have_value("댓글이 안 달려요")
+    expect(page.get_by_role("heading", name="추천 사례", exact=True)).to_be_visible()
+    expect(comment_prompt).to_have_attribute("aria-pressed", "true")
+    first_result = page.locator("#case-list .launch-card").first
+    expect(first_result.locator(".case-source")).to_have_text("영업손자병법")
+    expect(first_result.locator(".launch-match-reason")).to_contain_text("답글 0개가 확인된 글")
+    prompts.get_by_role("button", name="팔로워가 적어요", exact=True).click()
+    expect(page.locator("#case-list .case-card").filter(has_text="VividLife")
+           .locator(".launch-match-reason")).to_contain_text("팔로워 98명")
+    for query, project, reason in (
+        ("쓰레드에서 기능 영상을 두 번 올렸는데 반응이 거의 없어요", "Cuelight 큐라이트", "영상·시연을 올린 사례"),
+        ("팔로워도 적고 댓글이 안 달려요", "영업손자병법", "팔로워 0명"),
+        ("댓글 0개", "영업손자병법", "답글 0개가 확인된 글"),
+    ):
+        page.locator("#query").fill(query)
+        page.get_by_role("button", name="검색", exact=True).click()
+        expect(first_result.locator(".case-source")).to_have_text(project)
+        expect(first_result.locator(".launch-match-reason")).to_contain_text(reason)
+    expect(page.locator("#case-list .launch-card")).to_have_count(1)
+    page.get_by_role("button", name="검색어 지우기").click()
+    expect(page.locator("#query")).to_be_focused()
+    expect(page.locator("#query")).to_have_value("")
+    expect(comment_prompt).to_have_attribute("aria-pressed", "false")
+    expect(page.locator(".launch-match-reason")).to_have_count(0)
     memory = page.locator("#case-list .case-card").filter(has_text="me:mory")
     expect(memory.get_by_text("실제로 한 일", exact=True)).to_be_visible()
     expect(memory.get_by_text("관측 결과", exact=True)).to_be_visible()
@@ -173,6 +204,11 @@ def explore(page, base):
         page.get_by_role("button", name="검색", exact=True).click()
         expect(page.locator("#case-list .case-source").get_by_text(expected, exact=True)).to_be_visible()
     expect(memory.locator(".launch-card-results dl > div").first).to_contain_text("첫 30분 신규 가입")
+    page.locator("#query").fill("조회는 나오는데 설치가 늘지 않아요")
+    page.get_by_role("button", name="검색", exact=True).click()
+    expect(memory).to_be_visible()
+    projects = page.locator("#case-list .case-source").all_text_contents()
+    assert projects.index("다이어트 공구언니") < projects.index("me:mory")
     for query, count in (("설치 0건", "1건"), ("방문 0건", "0건")):
         page.locator("#query").fill(query)
         page.get_by_role("button", name="검색", exact=True).click()
@@ -193,6 +229,15 @@ def explore(page, base):
     expect(page.locator(".promotion-timeline a").first).to_have_attribute("href", "https://yjcoding.tistory.com/79")
     expect(page.get_by_role("heading", name="내 홍보에 적용한다면")).to_be_visible()
     expect(page.locator("#detail").get_by_text("0건", exact=True)).to_have_count(2)
+    jumps = page.get_by_role("navigation", name="홍보 사례 바로가기")
+    for label, heading in (
+        ("결과", "관측한 결과"),
+        ("원문", "원문"),
+        ("홍보 과정", "어떤 글을 어떤 순서로 올렸나"),
+    ):
+        jumps.get_by_role("button", name=label, exact=True).click()
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_focused()
+    expect(page).to_have_url(re.compile(r"#case/memory-threads"))
     page.reload()
     expect(page.get_by_role("heading", name=re.compile("앱을 한 번도 언급하지 않은"))).to_be_visible()
     page.get_by_role("link", name="검색 결과로").click()
@@ -242,12 +287,25 @@ def manage_and_write(page, base):
     page.locator("[data-metric=kind]").select_option("signup")
     page.locator("[data-metric=label]").fill("신규 가입")
     page.locator("[data-metric=state]").select_option("zero")
+    page.get_by_role("button", name="지표 추가").click()
+    views = page.locator(".review-metric").last
+    views.get_by_label("지표 종류").select_option("views")
+    views.get_by_label("지표명").fill("첫 게시물 조회")
+    views.get_by_label("결과 상태").select_option("zero")
     page.get_by_role("checkbox").check()
     page.get_by_role("button", name="검토 완료 및 공개").click()
     expect(page.get_by_text("검토한 사례를 공개했어요.")).to_be_visible()
     record = next(item for item in page.request.get(base + "/api/community/public-cases").json() if item["title"] == "검토 대기 출시 기록")
     assert record["action"] == "원문에 적힌 게시"
     assert record["timeline"][0]["sources"][0][1] == URL
+    page.goto(base + "/#launch")
+    page.locator("#query").fill("반응이 거의 없어요")
+    page.get_by_role("button", name="검색", exact=True).click()
+    card = page.locator("#case-list .case-card").filter(has_text=record["title"])
+    expect(card.locator(".launch-match-reason")).to_contain_text("첫 게시물 조회 0회")
+    page.locator("#query").fill("댓글 0개")
+    page.get_by_role("button", name="검색", exact=True).click()
+    expect(card).to_have_count(0)
     page.goto(base + f"/#case/{record['id']}")
     expect(page.locator("#detail").get_by_text("0건", exact=True)).to_be_visible()
     page.locator(".participate a").click()
