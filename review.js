@@ -21,10 +21,6 @@ const externalSource = document.querySelector('#external-source');
 const newProject = document.querySelector('#project-new');
 const collectThreads = document.querySelector('#threads-collect');
 const collectRecaps = document.querySelector('#recaps-collect');
-const externalEditor = document.querySelector('#external-editor');
-const publishExternal = externalForm.querySelector('[type=submit]');
-const recapEvidence = document.querySelector('#recap-evidence');
-const openExisting = document.querySelector('#recap-open-existing');
 const candidateTimeline = document.querySelector('#candidate-timeline');
 const candidateSteps = document.querySelector('#candidate-steps');
 const addStep = document.querySelector('#step-add');
@@ -135,9 +131,7 @@ function renderPending() {
     button.className = 'button-muted';
     button.textContent = item.title;
     button.addEventListener('click', () => editCandidate(item));
-    meta.textContent = item.recap
-      ? `출시 수기 · 원문 ${item.recap.posts.length}개${item.recap.existingCase ? ' · 기존 프로젝트' : ''}`
-      : `${item.source[0]} · ${item.foundOn}`;
+    meta.textContent = `${item.source[0]} · ${item.foundOn}`;
     row.append(button, meta);
     externalList.append(row);
   }
@@ -232,21 +226,9 @@ function stepData(row) {
 function editCandidate(item = null) {
   externalForm.reset();
   const fields = externalForm.elements;
-  const recap = item?.recap;
   const fromThreads = item?.source[0] === 'Threads 공식 검색';
-  const existingCase = cases.find(record => record.id === recap?.existingCase);
-  externalEditor.hidden = externalEditor.disabled = Boolean(recap?.existingCase);
-  publishExternal.hidden = externalEditor.hidden;
-  openExisting.hidden = !existingCase;
-  recapEvidence.hidden = !recap;
-  recapEvidence.innerHTML = recap
-    ? `<section><h4>개발자 수기</h4>${sectionSources(recap.articles)}</section>
-       <section><h4>수기에 연결된 Threads 글</h4>${sectionSources(recap.posts)}</section>
-       <p>${text(recap.note)}</p>
-       ${recap.existingCase ? '<p>기존 프로젝트에 빠진 원문이 있는지 확인해 주세요.</p>' : '<p>게시일과 실제 홍보 행동은 원문에서 확인해 주세요.</p>'}`
-    : '';
-  fields.area.value = item && !fromThreads && !recap ? 'ai' : 'launch';
-  fields.area.disabled = !item || Boolean(recap);
+  fields.area.value = item && !fromThreads ? 'ai' : 'launch';
+  fields.area.disabled = !item;
   externalMetrics.replaceChildren();
   candidateSteps.replaceChildren();
   addStep.disabled = false;
@@ -255,18 +237,8 @@ function editCandidate(item = null) {
   candidate = item ?? { id: null };
   rejectExternal.hidden = !item;
   externalTitle.textContent = item?.title ?? '원문 링크로 새 프로젝트 작성';
-  externalSource.hidden = Boolean(recap) || !item;
-  externalSource.innerHTML = item && !recap ? sourceLink(item.source) : '';
+  externalSource.innerHTML = item ? sourceLink(item.source) : '';
   fields.title.value = fromThreads ? '' : [...(item?.title ?? '')].slice(0, 100).join('');
-  if (recap && !recap.existingCase) {
-    fields.project.value = item.title;
-    for (const [label, url] of recap.posts) {
-      const row = addCandidateStep();
-      row.querySelector('[data-step=stage]').value = 'promotion';
-      row.querySelector('[data-step=title]').value = label;
-      row.querySelector('[data-step=url]').value = url;
-    }
-  }
   if (!item) {
     addCandidateStep();
     fields.result.value = fields.period.value = fields.denominator.value = '미공개';
@@ -342,28 +314,24 @@ collectThreads.addEventListener('click', async () => {
 });
 collectRecaps.addEventListener('click', async () => {
   collectRecaps.disabled = true;
-  message.textContent = '출시 수기에서 Threads 원문을 찾고 있어요.';
+  message.textContent = '등록한 출시 수기에서 원문을 확인하고 있어요.';
   try {
     const result = await request({ action: 'collect-launch-recaps' });
-    const statuses = {
-      already_run: '오늘은 이미 출시 수기를 확인했어요.',
-      ok: result.queued ? `출시 수기 ${result.queued}개 프로젝트를 검토 대기에 추가했어요.` : '기존 후보를 확인했어요.',
-      partial: `일부 수기에 연결하지 못했어요. 새 프로젝트 ${result.queued}건을 추가했어요.`,
-      unavailable: '출시 수기에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
-    };
-    await refreshPending();
-    message.textContent = statuses[result.status];
+    if (result.status === 'unavailable') {
+      message.textContent = '출시 수기에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      return;
+    }
+    [cases] = await Promise.all([request(), refreshPending()]);
+    renderList();
+    const change = result.published ? `새 출시 사례 ${result.published}건을 공개했어요.`
+      : result.linksAdded ? '공개된 프로젝트에 수기에서 찾은 원문을 반영했어요.'
+      : '새로 공개할 사례나 원문이 없어요.';
+    message.textContent = result.status === 'already_run' ? '오늘은 이미 출시 수기를 확인했어요.'
+      : result.status === 'partial' ? `일부 수기에 연결하지 못했어요. ${change}` : change;
   } catch (error) {
     message.textContent = error.message;
   } finally {
     collectRecaps.disabled = false;
-  }
-});
-openExisting.addEventListener('click', () => {
-  const item = cases.find(record => record.id === candidate?.recap?.existingCase);
-  if (item) {
-    closeCandidate();
-    openCase(item);
   }
 });
 addStep.addEventListener('click', () => addCandidateStep()?.querySelector('select').focus());
@@ -376,7 +344,6 @@ rejectExternal.addEventListener('click', () => {
 });
 externalForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (externalEditor.disabled) return;
   const fields = Object.fromEntries(new FormData(externalForm));
   fields.area = externalForm.elements.area.value;
   // "action" is a story field; the separate API verb must not replace it.

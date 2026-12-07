@@ -22,6 +22,16 @@ CREATE TABLE IF NOT EXISTS launch_timeline_steps (
 )
 """
 
+RECAP_SOURCES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS launch_recap_sources (
+    case_id TEXT NOT NULL,
+    source_key TEXT NOT NULL,
+    label TEXT NOT NULL,
+    url TEXT NOT NULL,
+    PRIMARY KEY (case_id, source_key)
+)
+"""
+
 
 def source_url(raw):
     url = bounded(raw, "원문 링크", MAX_URL)
@@ -119,13 +129,53 @@ def entries_by_case():
     return grouped
 
 
+def save_recap_sources(case_id, sources):
+    values = ", ".join("(?, ?, ?, ?)" for _ in sources)
+    rows = production_store.execute(
+        f"""WITH incoming(case_id, source_key, label, url) AS (VALUES {values})
+            INSERT INTO launch_recap_sources (case_id, source_key, label, url)
+            SELECT case_id, source_key, label, url FROM incoming
+            WHERE NOT EXISTS (SELECT 1 FROM removed_cases WHERE id = incoming.case_id)
+            ON CONFLICT DO NOTHING RETURNING source_key""",
+        *(part for label, url in sources for part in (case_id, source_key(url), label, url)),
+    )
+    return len(rows)
+
+
+def recap_sources_by_case():
+    if not production_store.execute(
+        "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'launch_recap_sources'"
+    ):
+        return {}
+    grouped = {}
+    for case_id, label, url in production_store.execute(
+        "SELECT case_id, label, url FROM launch_recap_sources ORDER BY rowid"
+    ):
+        grouped.setdefault(case_id, []).append([label, url])
+    return grouped
+
+
 def apply_entries(cases):
     additions = entries_by_case()
-    return [
-        {**item, "timeline": chronological([*item.get("timeline", ()), *additions[item["id"]]])}
-        if item["id"] in additions else item
-        for item in cases
-    ]
+    recap_sources = recap_sources_by_case()
+    records = []
+    for item in cases:
+        case_id = item["id"]
+        if case_id in additions:
+            item = {**item, "timeline": chronological([*item.get("timeline", ()), *additions[case_id]])}
+        if case_id in recap_sources:
+            references = item.get("references", [])
+            attached = {
+                source_key(url) for _, url in (
+                    item["source"], *references,
+                    *(source for step in item.get("timeline", ()) for source in step["sources"]),
+                )
+            }
+            new = [[label, url] for label, url in recap_sources[case_id] if source_key(url) not in attached]
+            if new:
+                item = {**item, "references": [*references, *new]}
+        records.append(item)
+    return records
 
 
 def append_step(case, body):
