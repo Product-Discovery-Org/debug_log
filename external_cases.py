@@ -189,6 +189,27 @@ def table_exists():
     ))
 
 
+def initialize_recaps():
+    production_store.execute(
+        "CREATE TABLE IF NOT EXISTS external_recap_evidence (id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+    )
+
+
+def recap_table_exists():
+    return bool(production_store.execute(
+        "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'external_recap_evidence'"
+    ))
+
+
+def queue_recap(case_id, url, title, day, payload):
+    production_store.execute(
+        """INSERT INTO external_recap_evidence (id, payload) VALUES (?, ?)
+           ON CONFLICT (id) DO UPDATE SET payload = excluded.payload""",
+        case_id, json.dumps(payload, ensure_ascii=False),
+    )
+    return insert_candidates([(case_id, url, title)], "개발자 출시 수기", day)
+
+
 def scan(fetch=fetch_feed):
     """Read each feed at most once; no article requests, retries or inferred claims."""
     for feed in FEEDS:
@@ -248,14 +269,23 @@ def pending_cases():
     if not table_exists():
         return []
     linked = known_candidate_ids()
-    return [
-        {"id": case_id, "source": [source, url], "title": title, "foundOn": found_on}
-        for case_id, url, source, title, found_on in production_store.execute(
-            """SELECT id, source_url, source_name, title, found_on FROM external_candidates
-               WHERE state = 'pending' AND id NOT IN (SELECT value FROM json_each(?))
-               ORDER BY found_on DESC, id LIMIT 100""", json.dumps(sorted(linked)),
-        )
-    ]
+    has_recaps = recap_table_exists()
+    evidence = "recap.payload" if has_recaps else "NULL"
+    join = "LEFT JOIN external_recap_evidence AS recap ON recap.id = candidate.id" if has_recaps else ""
+    rows = production_store.execute(
+        f"""SELECT candidate.id, source_url, source_name, title, found_on, {evidence}
+            FROM external_candidates AS candidate {join}
+            WHERE state = 'pending' AND ({evidence} IS NOT NULL
+                  OR candidate.id NOT IN (SELECT value FROM json_each(?)))
+            ORDER BY found_on DESC, candidate.id LIMIT 100""", json.dumps(sorted(linked)),
+    )
+    candidates = []
+    for case_id, url, source, title, found_on, payload in rows:
+        candidate = {"id": case_id, "source": [source, url], "title": title, "foundOn": found_on}
+        if payload:
+            candidate["recap"] = json.loads(payload)
+        candidates.append(candidate)
+    return candidates
 
 
 def published_cases(include_removed=False):
@@ -316,7 +346,16 @@ def review_candidate(case_id, decision, body):
             case_id,
         )
     else:
+        recap = None
+        if recap_table_exists():
+            evidence = production_store.execute("SELECT payload FROM external_recap_evidence WHERE id = ?", case_id)
+            if evidence:
+                recap = json.loads(evidence[0][0])
+        if recap and recap["existingCase"]:
+            raise ValueError("이미 공개된 프로젝트예요. 기존 사례에 원문을 추가해 주세요.")
         fields = checked_story(body)
+        if recap and (fields["area"] != "launch" or not fields.get("timeline")):
+            raise ValueError("출시·홍보 사례로 원문에 근거한 과정을 입력해 주세요.")
         source = production_store.execute(
             "SELECT source_name, source_url FROM external_candidates WHERE id = ? AND state = 'pending'",
             case_id,
@@ -324,6 +363,8 @@ def review_candidate(case_id, decision, body):
         if not source:
             raise ValueError("대기 중인 사례를 찾을 수 없어요.")
         record = {"id": case_id, **fields, "source": source[0]}
+        if recap:
+            record["references"] = [item for item in recap["articles"] if item[1] != source[0][1]]
         changed = production_store.execute(
             """UPDATE external_candidates SET state = 'published', published_case = ?,
                       published_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')

@@ -359,6 +359,9 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .measurement-context dd { overflow-wrap: anywhere; }
 .result-proof .measurement-context { margin-top: 10px; }
 .review-candidate { margin-top: 10px; }
+#external-editor { display: grid; gap: 14px; min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+#recap-evidence h4 { margin: 0 0 6px; }
+#recap-evidence > * + * { margin-top: 10px; }
 .review-metric { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 10px; }
 .review-metric .button-muted { justify-self: start; }
 .review-timeline { min-inline-size: 0; padding: 12px; }

@@ -5,6 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 from external_cases import pending_cases, publish_project, review_candidate
 from case_moderation import add_launch_source, managed_cases, remove_case
 from http_api import JsonHandler
+from launch_recaps import run_daily as run_recaps
 from production_store import StorageError
 from threads_search import run_daily as run_threads
 
@@ -33,6 +34,8 @@ class handler(JsonHandler):
         body = self.body()
         case_id = body.get("id")
         action = body.get("action")
+        if action == "collect-launch-recaps":
+            return run_recaps()
         if action == "collect-threads":
             return run_threads()
         if action == "add-source":
