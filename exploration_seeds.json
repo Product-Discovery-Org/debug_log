@@ -231,6 +231,434 @@
     ]
   },
   {
+    "id": "memory-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "me:mory",
+    "title": "앱을 한 번도 언급하지 않은 두 글에서 첫 설치 링크까지",
+    "situation": "지인의 취향과 기억을 기록하는 iOS 앱이다. 출시 약 한 달 뒤 가입자는 지인 4명을 포함해 19명이었고, 개발자가 확인한 스토어 검색 유입은 거의 없었다.",
+    "action": "개인 개발 기록 계정에서 실패담 두 편을 먼저 올렸다. 세 번째 글에서 앱을 공개하고 첫 댓글에 링크를 달았다.",
+    "timeline": [
+      {
+        "date": "2026년 8월 4일 이전",
+        "title": "첫 글에는 아몬드 우유 일화만 적었다",
+        "detail": "여자친구가 사 온 아몬드 우유를 마시고 알레르기로 앓았던 일을 공개했다. 상대를 챙기려다가 실수한 적이 있는지 물었고 앱 이름과 링크는 넣지 않았다.",
+        "sources": [
+          [
+            "개발자 수기 · 첫 세 편을 쓴 방식",
+            "https://yjcoding.tistory.com/79"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 8월 4일 이전",
+        "title": "두 번째 글에는 메모를 해도 잊었던 일을 썼다",
+        "detail": "소중한 사람에 관해 메모 앱에 적어도 필요할 때 기억하지 못했던 상황을 풀었다. 이 글도 제품 소개 없이 일상 경험으로 올렸다.",
+        "sources": [
+          [
+            "개발자 수기 · 첫 세 편을 쓴 방식",
+            "https://yjcoding.tistory.com/79"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 8월 4일",
+        "title": "세 번째 글에서 만든 앱을 밝히고 첫 댓글로 연결했다",
+        "detail": "앞의 두 경험을 해결하려고 직접 만들었다고 이어 쓴 뒤 첫 댓글에 링크를 달았다. 게시 전날 랜딩 방문과 스토어 버튼 클릭을 기록하도록 준비했다. 첫 링크 글은 밤 9시 30분 무렵 올렸다고 기록했다.",
+        "sources": [
+          [
+            "개발자 수기 · 첫 세 편을 쓴 방식",
+            "https://yjcoding.tistory.com/79"
+          ],
+          [
+            "개발자 수기 · 4주 뒤 유입과 사용 기록",
+            "https://yjcoding.tistory.com/80"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 8월 30일",
+        "title": "첫 반응과 게시를 쉰 기간을 비교했다",
+        "detail": "4주 회고에서 8월 4~10일에 신규 10명, 8월 11~16일 글을 쉬는 동안 신규 0명을 기록했다. 이후 8월 22~30일에는 검색 위주로 신규 6명이 들어왔다고 정리했다.",
+        "sources": [
+          [
+            "개발자 수기 · 4주 뒤 유입과 사용 기록",
+            "https://yjcoding.tistory.com/80"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "같은 문제를 겪었던 구체적인 일화를 두 편으로 써보고, 제품을 소개하는 날에는 링크를 별도로 기록해 방문과 설치를 확인할 수 있다.",
+    "result": "첫 링크 글을 올린 뒤 30분간 랜딩 방문은 4건이었고 스토어 버튼 클릭과 가입은 0건이었다. 이후 작성자가 확인한 90일 첫 다운로드 45건 중 10건이 Threads 경로로 집계됐다.",
+    "period": "2026년 8월 첫 게시와 4주 회고, 회고 당시 App Store Connect의 최근 90일 데이터",
+    "denominator": "첫 게시 30분의 랜딩 방문 4건과, 별도로 집계한 90일 최초 다운로드 45건",
+    "scope": "Threads 게시 순서와 링크 위치는 당사자의 수기에 근거한다. 개별 Threads 원문은 수기에 링크되어 있지 않다. 다운로드 10건은 Threads 경로 합계이며 각 글의 기여도는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "acquisition",
+        "label": "첫 30분 랜딩 방문",
+        "state": "reported",
+        "value": "4건"
+      },
+      {
+        "kind": "acquisition",
+        "label": "첫 30분 스토어 버튼 클릭",
+        "state": "zero"
+      },
+      {
+        "kind": "signup",
+        "label": "첫 30분 신규 가입",
+        "state": "zero"
+      },
+      {
+        "kind": "download",
+        "label": "90일 중 Threads 경로 최초 다운로드",
+        "state": "reported",
+        "value": "10건 / 전체 45건"
+      }
+    ],
+    "source": [
+      "개발자 수기 · 4주 뒤 유입과 사용 기록",
+      "https://yjcoding.tistory.com/80"
+    ]
+  },
+  {
+    "id": "everynoti-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "에브리노티",
+    "title": "기능 영상 두 편을 올린 뒤 홍보가 막힌 과정 자체를 글로 썼다",
+    "situation": "할 일·일정·습관·알람을 모은 앱을 혼자 운영하던 개발자가, 업데이트를 계속 올려도 사용자 수가 제자리라고 공개했다.",
+    "action": "기능 소개 본문에는 쓰이는 상황과 질문을, 자기 답글에는 기능을 만든 개인적인 이유를 적었다. 이후 개발 과정과 낮은 반응을 공개하고 첫 사용자 모집 방법을 물었다.",
+    "timeline": [
+      {
+        "date": "2026년 12월 5일",
+        "title": "달력의 기능을 연말 여행 상황으로 설명했다",
+        "detail": "2박 3일 여행이나 출장에서 시작일과 종료일을 따로 고르는 불편을 먼저 꺼냈다. 날짜를 드래그하면 기간이 채워지는 방식을 보여주고, 연말에 며칠씩 잡은 일정이 있는지 물었다. 자기 답글에는 여행 계획을 세우다가 기능을 넣은 이유를 덧붙였다.",
+        "sources": [
+          [
+            "기간 선택 소개 글",
+            "https://www.threads.com/@everynoti.app/post/DgjTUHeEoDg"
+          ],
+          [
+            "기능을 넣은 이유를 단 답글",
+            "https://www.threads.com/@everynoti.app/post/DgjTYPME3r2"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 5일",
+        "title": "디데이 업데이트는 사용 상황과 영상으로 보여줬다",
+        "detail": "시험·이사처럼 남은 날과 연애·금연처럼 지나간 날을 세는 예를 적고, 오늘 탭과 달력에 어떻게 표시되는지 영상으로 소개했다. 챙기는 기념일이 있는지 물었고, 자기 답글에 부모님 생신과 계약 만기일을 잊어서 만들었다고 적었다.",
+        "sources": [
+          [
+            "디데이 기능 영상",
+            "https://www.threads.com/@everynoti.app/post/DgkE32FEgQ-"
+          ],
+          [
+            "직접 겪은 일을 단 답글",
+            "https://www.threads.com/@everynoti.app/post/DgkFAXqEeP_"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 12월 6~7일",
+        "title": "홍보가 막힌 상황을 공개하고 조언을 받았다",
+        "detail": "기능 테스트와 영상 게시를 했는데 평소 조회가 편당 약 20회이고 사용자 수가 그대로라고 적었다. 첫 사용자 100명을 어떻게 모았는지 묻고, 반복해서 쓸 사람을 먼저 찾으라는 답에 핵심 사용자를 생각해 보겠다고 답했다.",
+        "sources": [
+          [
+            "첫 100명 질문과 대화",
+            "https://www.threads.com/@everynoti.app/post/DgkqhcIk3DG"
+          ],
+          [
+            "개발자의 후속 답글",
+            "https://www.threads.com/@everynoti.app/post/DgnjsmGk-3p"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "기능 업데이트를 쓸 때는 한 화면과 사용 상황을 보여주고, 홍보 자체가 막혔다면 어떤 시도를 했는지와 막힌 지점을 적어 질문할 수 있다.",
+    "result": "12월 7일 확인 시 디데이 기능 영상 글 조회는 37회, 초기 사용자 모집을 물은 글은 499회였다. 후자에는 스토어 검색 최적화와 반복 사용자를 먼저 찾으라는 조언이 달렸다.",
+    "period": "2026년 12월 5~7일 한국 시간에 올라온 게시물·답글, 조회는 12월 7일 확인",
+    "denominator": "동일 계정의 기능 영상 글과 사용자 모집 질문 글 각 1개",
+    "scope": "두 글의 조회 시점은 같지만 노출 경로나 주제가 달라 형식만의 효과를 알 수 없다. 사용자 모집 질문에 달린 답변은 조언이며, 실행 결과나 다운로드는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "디데이 기능 영상 글",
+        "state": "reported",
+        "value": "37회"
+      },
+      {
+        "kind": "views",
+        "label": "첫 사용자 모집 질문 글",
+        "state": "reported",
+        "value": "499회"
+      },
+      {
+        "kind": "download",
+        "label": "두 게시물에서 발생한 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "낮은 조회와 첫 사용자 모집 질문",
+      "https://www.threads.com/@everynoti.app/post/DgkqhcIk3DG"
+    ]
+  },
+  {
+    "id": "lookatmycat-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "내새끼귀여워",
+    "title": "개발자 계정에서 출시 알림을 받고 제품 계정으로 설치와 업데이트를 안내했다",
+    "situation": "하루에 사진 한 장을 남기는 일기 앱이다. 개발자 개인 계정과 별도 제품 계정을 사용했다.",
+    "action": "개인 계정에서 출시 전 알림 이벤트를 글과 이미지로 알리고, 제품 계정 소개 글의 이어지는 글에 App Store를 붙였다. 양쪽 스토어 출시 뒤에는 버전별 사용법을 보여줬다.",
+    "timeline": [
+      {
+        "date": "2026년 8월 25일",
+        "title": "개인 계정에서 이름의 유래를 말하고 출시 알림을 받았다",
+        "detail": "고양이가 귀여워서 지은 이름이라고 시작해 하루 한 장 사진 일기라고 설명했다. 소개 이미지 6장을 붙이고 출시 알림과 5명 추첨 혜택을 알렸다. 이어지는 글에 공식 페이지와 카카오톡 채널을 넣었다.",
+        "sources": [
+          [
+            "개발자 계정의 출시 알림 글",
+            "https://www.threads.com/@hey._.miiiii/post/Dccw82BGbSa"
+          ],
+          [
+            "공식 페이지·카카오 채널 안내",
+            "https://www.threads.com/@hey._.miiiii/post/Dccw920GeQ5"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 9월 1일",
+        "title": "제품 계정에서 iOS 설치 경로를 열었다",
+        "detail": "앱 이름과 하루 한 장 사진 일기라는 소개를 제품 계정에서도 사용했다. 고양이 외에 반려동물·육아·일상에서 쓸 예를 추가하고, 이어지는 글에 App Store 링크를 배치했다.",
+        "sources": [
+          [
+            "제품 계정 iOS 소개",
+            "https://www.threads.com/@lookatmy._.cat/post/Dcu9lt7FFsc"
+          ],
+          [
+            "App Store로 연결한 글",
+            "https://www.threads.com/@lookatmy._.cat/post/Dcu9leaFEKF"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 9월 8일",
+        "title": "두 플랫폼 출시 글에 쓸 사람을 열거했다",
+        "detail": "개인 계정에서 Android와 iOS 출시를 알리며 고양이·강아지 등 반려동물을 키우는 사람을 열거하고, 오늘부터 달력에 기록해 보라고 제안했다. 같은 날 제품 계정은 알림 켜기와 첫 기록 안내가 추가된 화면을 영상으로 보여줬다.",
+        "sources": [
+          [
+            "개발자 계정의 양쪽 스토어 출시 글",
+            "https://www.threads.com/@hey._.miiiii/post/DdAu80WGbHA"
+          ],
+          [
+            "제품 계정의 새 기능 영상",
+            "https://www.threads.com/@lookatmy._.cat/post/DdATILxAZ56"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 9월 11일",
+        "title": "출시 뒤 새 기능은 조작 방법까지 보여줬다",
+        "detail": "1.7.0에서 사진을 누르면 한 줄 일기를 입력할 수 있고, 사진 우측 위의 버튼으로 켜거나 끌 수 있다고 화면과 함께 설명했다.",
+        "sources": [
+          [
+            "제품 계정의 한 줄 일기 업데이트",
+            "https://www.threads.com/@lookatmy._.cat/post/DdIxc9dlP3b"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "출시 전에는 알림을 신청하게 하고, 출시 뒤에는 스토어로 연결하고, 업데이트 때는 바뀐 화면에서 어디를 눌러야 하는지 보여주는 식으로 글마다 다음 행동을 정할 수 있다.",
+    "result": "12월 7일 확인 시 개인 계정의 출시 알림 글은 약 2.4천 회, 두 스토어 출시 공지는 약 3.7천 회 조회됐다.",
+    "period": "2026년 8월 25일~9월 11일 게시, 조회는 12월 7일 확인",
+    "denominator": "개발자 개인 계정의 출시 알림 글과 두 스토어 출시 글 각 1개",
+    "scope": "조회는 게시물의 공개 숫자다. 출시 알림 신청 인원, 게시물별 설치와 지속 사용은 공개 자료에서 확인되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "개인 계정의 출시 알림 글",
+        "state": "reported",
+        "value": "약 2.4천 회"
+      },
+      {
+        "kind": "views",
+        "label": "개인 계정의 두 스토어 출시 글",
+        "state": "reported",
+        "value": "약 3.7천 회"
+      },
+      {
+        "kind": "download",
+        "label": "게시물에서 발생한 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "개발자 Threads · 출시 알림 글",
+      "https://www.threads.com/@hey._.miiiii/post/Dccw82BGbSa"
+    ]
+  },
+  {
+    "id": "vividlife-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "VividLife",
+    "title": "만든 이유를 카드로 소개하고, 다른 개발자의 질문에 첫 글을 다시 공유했다",
+    "situation": "생년월일을 넣으면 인생을 한 주 단위의 점으로 볼 수 있는 모바일 웹앱이다. 개발자는 개인 개발 기록을 올리던 Threads 계정을 사용했다.",
+    "action": "시간이 빨리 지나간다는 고민으로 시작한 글에 카드 7장을 붙였다. 이어서 짧은 영상, 관련 질문에 첫 글 공유, 앱 화면 영상과 링크를 차례로 시도했다.",
+    "timeline": [
+      {
+        "date": "2026년 10월 8일",
+        "title": "기능보다 시간이 빨리 간다는 고민에서 시작했다",
+        "detail": "올해와 이번 주에 남은 시간이 얼마 없는 상황으로 시작했다. 내 인생을 한눈에 보고 싶어서 만들었다고 설명하고, 비슷한 고민이 있는 사람에게 공유한다며 카드 7장을 붙였다.",
+        "sources": [
+          [
+            "만든 이유를 적은 첫 글과 카드",
+            "https://www.threads.com/@bujagongsiklab/post/DePIrymkrBn"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 10월 9일",
+        "title": "이어지는 글에 15초 소개 영상을 붙였다",
+        "detail": "개발자의 회고 캡처에 따르면, 첫 소개 글의 두 번째 글에 15초 영상을 추가해 카드로 보여준 앱을 영상으로도 소개했다.",
+        "sources": [
+          [
+            "개발자 수기 · 당시 Threads 캡처와 홍보 기록",
+            "https://tjverse.tistory.com/16"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 10월 12일",
+        "title": "출시한 앱을 묻는 글에 첫 소개를 가져갔다",
+        "detail": "바이브코딩으로 출시한 앱이 있는지 묻는 글 아래에 자신도 만들었다는 짧은 답글을 남기고, 카드가 담긴 첫 소개 글을 인용했다.",
+        "sources": [
+          [
+            "다른 개발자의 질문에 답한 글",
+            "https://www.threads.com/@bujagongsiklab/post/DeYCIc-kqXk"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 10월 12일",
+        "title": "별도 게시물에서 앱 화면 영상과 링크를 올렸다",
+          "detail": "같은 날 짧은 홍보 문구 아래에 웹앱 링크를 두고 앱 화면을 보여주는 영상을 붙였다.",
+        "sources": [
+          [
+            "앱 화면을 보여준 후속 글",
+            "https://www.threads.com/@bujagongsiklab/post/DeYZNtogfJA"
+          ],
+          [
+            "개발자 수기 · 당시 Threads 캡처와 홍보 기록",
+            "https://tjverse.tistory.com/16"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "처음에는 왜 만들었는지와 화면을 한 번 보여주고, 이후에는 다른 사람이 ‘무엇을 출시했나’라고 물을 때 기존 소개 글을 다시 연결할 수 있다.",
+    "result": "개발자가 10월 19일에 캡처한 조회수는 첫 소개 125회, 10월 12일 영상 65회였다. 첫 소개 직후 낮은 노출 때문에 고민했다고 수기에 남겼다.",
+    "period": "2026년 10월 8~12일 게시, 조회수는 개발자가 10월 19일에 기록",
+    "denominator": "첫 소개 카드 게시물과 10월 12일 영상 게시물 각 1개",
+    "scope": "첫 소개와 10월 12일 글은 Threads 원문을 확인했다. 10월 9일 영상은 개발자가 남긴 캡처로 확인했다. 방문·가입·사용 전환은 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "첫 소개 카드 글",
+        "state": "reported",
+        "value": "125회"
+      },
+      {
+        "kind": "views",
+        "label": "10월 12일 영상 글",
+        "state": "reported",
+        "value": "65회"
+      },
+      {
+        "kind": "usage",
+        "label": "링크 이후 실제 사용",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "개발자 수기 · 당시 Threads 캡처와 홍보 기록",
+      "https://tjverse.tistory.com/16"
+    ]
+  },
+  {
+    "id": "yourmealmymeal-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "네밥내밥",
+    "title": "출시 소식을 올린 뒤 ‘밥 먹었어?’가 알림으로 바뀌는 장면을 보여줬다",
+    "situation": "서로 밥을 먹었는지 궁금하던 개발자가 밥 사진과 알림을 주고받는 앱을 만들었다. 출시 소식은 다른 앱의 개발 기록도 올리던 개인 계정에 남겼다.",
+    "action": "초반에는 기존 앱의 근황과 함께 신작을 한 문장으로 소개했다. 후속 글은 여자친구가 식사하면 알림이 오는 순간을 영상으로 보여주고 다운로드 위치를 자기 답글로 안내했다.",
+    "timeline": [
+      {
+        "date": "2026년 10월 26일",
+        "title": "이전 앱 근황에 새 앱의 한 줄 소개를 더했다",
+        "detail": "먼저 출시한 앱의 차트 근황을 쓰다가 전날 낸 두 번째 앱을 함께 소개했다. 식사 여부를 묻는 대신 밥 사진을 보내는 앱이라고 풀고 출시 직후 순위와 캡처를 붙였다.",
+        "sources": [
+          [
+            "개인 계정의 출시 직후 글",
+            "https://www.threads.com/@baribari.dev/post/De8C4T5kwoB"
+          ]
+        ]
+      },
+      {
+          "date": "2026년 10월 28일",
+        "title": "초기 반응은 차트 근황과 화면으로 공유했다",
+        "detail": "두 번째 앱이라는 점을 짚으면서 앱스토어 라이프스타일 순위와 전체 무료 앱 순위가 바뀐 것을 캡처와 함께 공개했다.",
+        "sources": [
+          [
+            "초반 차트 근황 글",
+            "https://www.threads.com/@baribari.dev/post/DfB6ggDEz1O"
+          ]
+        ]
+      },
+      {
+        "date": "2026년 11월 20일",
+        "title": "후속 본문에는 사용 장면, 답글에는 다운로드 경로를 넣었다",
+        "detail": "여자친구가 식사하면 알림이 와서 더 이상 밥을 먹었는지 물을 필요가 없다는 상황을 한 문장으로 쓰고 영상으로 보여줬다. 이어지는 자기 답글에 앱 이름과 iPhone·Android 지원, 프로필이나 스토어에서 받는 방법을 적었다.",
+        "sources": [
+          [
+            "식사 알림을 보여준 본문",
+            "https://www.threads.com/@baribari.dev/post/Df9olLkPJ5r"
+          ],
+          [
+            "다운로드 위치를 안내한 답글",
+            "https://www.threads.com/@baribari.dev/post/Df9ortDD4C-"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "앱을 소개할 때 기능 이름 하나를 정하고, 기능이 필요한 일상 장면과 실제 화면을 한 편으로 만들 수 있다. 설치 경로를 별도 답글에 두면 본문을 사용 장면에 집중시킬 수 있다.",
+    "result": "11월 20일 사용 장면 글은 12월 7일 기준 약 8.1만 회 조회됐다. 이 글에서 몇 명이 설치했는지는 공개되지 않았다.",
+    "period": "2026년 10월 26일~11월 20일 게시, 영상 글 조회는 12월 7일 확인",
+    "denominator": "같은 개발자 계정의 출시 직후 게시물과 후속 사용 장면 게시물, 자기 답글",
+    "scope": "초기 차트 순위는 개발자가 보고한 스토어 순위이며 각 글의 성과는 아니다. 후속 영상의 조회수도 다운로드나 재방문을 뜻하지 않는다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "11월 20일 사용 장면 영상 글",
+        "state": "reported",
+        "value": "약 8.1만 회"
+      },
+      {
+        "kind": "download",
+        "label": "후속 영상에서 발생한 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "Threads · 식사 알림을 보여준 글",
+      "https://www.threads.com/@baribari.dev/post/Df9olLkPJ5r"
+    ]
+  },
+  {
     "id": "swimie-threads",
     "area": "launch",
     "category": "team",
@@ -268,7 +696,8 @@
         "Swimie Instagram (팀 인터뷰에서 연결)",
         "https://www.instagram.com/swimie_official/"
       ]
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "picda-first-users",
@@ -298,7 +727,8 @@
     "source": [
       "EO 픽다 개발팀 인터뷰",
       "https://eopla.net/magazines/11438"
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "stampo-channel-test",
@@ -333,7 +763,8 @@
     "source": [
       "OKKY 스탬포 개발자 회고",
       "https://cdn.okky.kr/spaces/small-saas-lab/1561966"
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "stash-meta",
@@ -369,7 +800,8 @@
     "source": [
       "이지티켓 STASH 제작기",
       "https://easyticket.co.kr/posts/2026/%EB%A0%88%EB%93%9C%EC%98%A4%EC%85%98-%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7-%EC%A0%95%EB%A6%AC-%EC%95%B1-stash-%EC%A0%9C%EC%9E%91%EA%B8%B0/"
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "grip-sellers",
@@ -399,49 +831,8 @@
     "source": [
       "그립 출시 회고 기사",
       "https://v.daum.net/v/cJFaKunemJ"
-    ]
-  },
-  {
-    "id": "memory-threads",
-    "area": "launch",
-    "category": "solo",
-    "project": "me:mory",
-    "title": "Threads 다운로드와 가입 후 사용을 따로 봤다",
-    "situation": "1인 개발자가 앱 출시 후 유입 경로와 가입 이후 행동을 추적했다.",
-    "action": "Threads에 게시하고 첫 다운로드의 경로를 확인했다. 가입 이후에는 앱 안에서 남긴 행동과 재방문을 따로 분석했다.",
-    "result": "전체 최초 다운로드 45건 중 10건이 Threads로 잡혔다. 가입 이후 기록은 별도의 표본으로 살폈다.",
-    "period": "출시 초기 회고에서 App Store Connect 최근 90일을 집계",
-    "denominator": "전체 최초 다운로드 45건. 가입 후 행동은 별도 표본.",
-    "scope": "개발자 분석에서 본 채널과 행동의 구분이다. Threads 다운로드 10건을 가입·실사용 10명으로 보지 않는다.",
-    "metrics": [
-      {
-        "kind": "download",
-        "label": "전체 최초 다운로드",
-        "state": "reported",
-        "value": "45건"
-      },
-      {
-        "kind": "download",
-        "label": "Threads 최초 다운로드",
-        "state": "reported",
-        "value": "10건"
-      },
-      {
-        "kind": "signup",
-        "state": "reported",
-        "label": "Threads 운영 전후 전체 누적 가입자 (4주)",
-        "value": "19명 → 35명"
-      },
-      {
-        "kind": "usage",
-        "label": "Threads 유입자만의 실사용",
-        "state": "undisclosed"
-      }
     ],
-    "source": [
-      "판단의 기록 me:mory 90일 회고",
-      "https://yjcoding.tistory.com/80?category=1371834"
-    ]
+    "archived": true
   },
   {
     "id": "labelify-press",
@@ -478,7 +869,8 @@
     "source": [
       "Labelify 개발자 출시 회고",
       "https://note.com/ntoom/n/n0bc974349760?hl=ko"
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "yogiyo-food-match",
@@ -508,6 +900,7 @@
     "source": [
       "요기요 기술블로그 Product Engineer 회고",
       "https://techblog.yogiyo.co.kr/product-engineer-%ED%8C%8C%EC%9D%BC%EB%9F%BF-%ED%9A%8C%EA%B3%A0-7%EC%9D%BC-%EB%A7%8C%EC%97%90-%EB%A7%8C%EB%93%A0-%EA%B8%B0%EB%8A%A5%EC%9D%84-%EB%8B%A4%EC%84%AF-%EB%8B%AC-%EB%92%A4%EC%97%90-%EB%82%B4%EB%A6%AC%EA%B8%B0%EA%B9%8C%EC%A7%80-91a3af71a2a4"
-    ]
+    ],
+    "archived": true
   }
 ]
