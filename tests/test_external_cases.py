@@ -50,8 +50,8 @@ class ExternalCasesTests(unittest.TestCase):
 
     def test_seeds_are_valid_and_listed_before_new_schema_exists(self):
         self.assertEqual(len(SEEDS), len({item["id"] for item in SEEDS}))
-        self.assertEqual({area: sum(item["area"] == area for item in SEEDS) for area in ("ai", "launch")},
-                         {"ai": 8, "launch": 8})
+        self.assertEqual({area: sum(item["area"] == area and not item.get("archived") for item in SEEDS)
+                          for area in ("ai", "launch")}, {"ai": 8, "launch": 5})
         for item in SEEDS:
             reviewed_fields(item)
             self.assertTrue(item["source"][1].startswith("https://"))
@@ -132,6 +132,10 @@ class ExternalCasesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             external.fetch_feed(URL)
         self.assertEqual(list(external.feed_items(feed, rss(("이미 있는 원문", SEEDS[-1]["source"][1])))), [])
+        blog_feed = next(feed for feed in external.FEEDS if feed.host == "yjcoding.tistory.com")
+        self.assertEqual(list(external.feed_items(blog_feed, rss(
+            ("단계에 있는 원문", "https://yjcoding.tistory.com/79"),
+        ))), [])
 
     def test_daily_claim_is_atomic_and_separate_from_github(self):
         self.execute("INSERT INTO crawl_runs VALUES (?)", NOW.date().isoformat())

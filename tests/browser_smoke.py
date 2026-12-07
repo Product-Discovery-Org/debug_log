@@ -110,21 +110,29 @@ def explore(page, base):
 
     nav.get_by_role("link", name="출시·홍보").click()
     expect(page).to_have_url(base + "/#launch")
-    expect(page.locator("#result-count")).to_have_text(re.compile(r"^(?:[8-9]|\d{2,})건$"))
+    expect(page.locator("#result-count")).to_have_text(re.compile(r"^(?:[5-9]|\d{2,})건$"))
+    expect(page.locator("#case-list").get_by_text("숏폼 5개", exact=False)).to_have_count(0)
+    expect(page.locator("#case-list .case-card").filter(has_text="me:mory").locator(".metric-tags")).to_have_count(0)
     page.locator("#category").select_option("solo")
-    page.locator("#query").fill("뽐뿌")
+    page.locator("#query").fill("아몬드 우유")
     page.get_by_role("button", name="검색", exact=True).click()
     expect(page.locator("#result-count")).to_have_text("1건")
-    page.get_by_role("link", name=re.compile("숏폼 5개")).click()
-    expect(page.locator("#detail").get_by_text("0건", exact=True)).to_be_visible()
-    expect(page.locator("#detail").get_by_text("200건", exact=True)).to_be_visible()
-    expect(page.locator("#detail").get_by_text("미공개", exact=True)).to_be_visible()
-    expect(page.locator("#detail").get_by_text("실사용", exact=True)).to_be_visible()
+    page.get_by_role("link", name=re.compile("앱을 한 번도 언급하지 않은")).click()
+    expect(page.get_by_role("heading", name="어떤 글을 어떤 순서로 올렸나")).to_be_visible()
+    expect(page.locator(".promotion-timeline > li h3")).to_have_text([
+        "첫 글에는 아몬드 우유 일화만 적었다",
+        "두 번째 글에는 메모를 해도 잊었던 일을 썼다",
+        "세 번째 글에서 만든 앱을 밝히고 첫 댓글로 연결했다",
+        "첫 반응과 게시를 쉰 기간을 비교했다",
+    ])
+    expect(page.locator(".promotion-timeline a").first).to_have_attribute("href", "https://yjcoding.tistory.com/79")
+    expect(page.get_by_role("heading", name="내 홍보에 적용한다면")).to_be_visible()
+    expect(page.locator("#detail").get_by_text("0건", exact=True)).to_have_count(2)
     page.reload()
-    expect(page.get_by_role("heading", name=re.compile("숏폼 5개"))).to_be_visible()
+    expect(page.get_by_role("heading", name=re.compile("앱을 한 번도 언급하지 않은"))).to_be_visible()
     page.get_by_role("link", name="검색 결과로").click()
     expect(page.locator("#category")).to_have_value("solo")
-    expect(page.locator("#query")).to_have_value("뽐뿌")
+    expect(page.locator("#query")).to_have_value("아몬드 우유")
     expect(page.locator("#case-list a").first).to_be_focused()
     page.goto(base + "/#case/swimie-threads")
     expect(nav.get_by_role("link", name="출시·홍보")).to_have_attribute("aria-current", "page")
@@ -208,8 +216,11 @@ def smoke(base, local=False):
             assert page.request.get(base + "/api/crawl").status == 401
         page.set_viewport_size({"width": 360, "height": 800})
         page.goto(base + "/#launch")
-        expect(page.get_by_role("heading", name=re.compile("첫 사용자를"))).to_be_visible()
-        expect(page.get_by_role("heading", name=re.compile("숏폼 5개")).first).to_be_visible()
+        expect(page.get_by_role("heading", name=re.compile("앱을 만든 사람들"))).to_be_visible()
+        page.get_by_role("link", name=re.compile("기능 영상 두 편")).click()
+        expect(page.get_by_role("link", name=re.compile("디데이 기능 영상"))).to_have_attribute(
+            "href", "https://www.threads.com/@everynoti.app/post/DgkE32FEgQ-",
+        )
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile page overflows"
         assert not errors, errors
         browser.close()

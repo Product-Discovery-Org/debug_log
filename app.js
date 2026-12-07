@@ -23,12 +23,12 @@ const areaCopy = {
   },
   launch: {
     label: '출시·홍보',
-    headline: ['첫 사용자를 만나고,', '무엇을 확인했나요?'],
-    intro: '개발팀과 1인 개발자가 실제로 시도한 출시·홍보와 그 뒤에 관측한 결과를 비교해 보세요.',
-    placeholder: '예. Threads, 가입, 스토어 검색',
-    queryLabel: '채널, 행동 또는 프로젝트 검색',
-    quick: ['Threads', '가입', '실사용'],
-    guide: '조회, 다운로드, 가입과 실사용은 다른 지표예요. 0은 관측된 값이고, 미공개는 원문에 없는 값이에요.',
+    headline: ['앱을 만든 사람들은', '어떤 글로 알렸을까?'],
+    intro: '첫 소개에 무엇을 담고, 어디에 링크를 붙이고, 그다음에 어떤 글을 올렸는지 따라가 보세요.',
+    placeholder: '예. 답글, 출시 알림, 화면 영상',
+    queryLabel: '게시 방식, 행동 또는 프로젝트 검색',
+    quick: ['답글', '영상', '출시 알림'],
+    guide: '',
     category: '팀 유형 전체',
   },
 };
@@ -80,6 +80,7 @@ function matchesQuery(item, query) {
 
   const words = searchable([item.title, item.topic, item.project, item.tool, item.keywords, item.cardSummary,
     caseCategoryLabel(item), item.action, item.result, item.period, item.scope,
+    ...(item.timeline ?? []).flatMap(step => [step.title, step.detail]),
     ...((item.metrics ?? []).map(metric => `${metricKinds[metric.kind]} ${metric.label} ${metricValue(metric)}`)),
   ].filter(Boolean).join(' '));
   if (words.includes(phrase) || words.replaceAll(' ', '').includes(phrase.replaceAll(' ', ''))) return true;
@@ -120,16 +121,18 @@ function card(item, route) {
 }
 
 function evidenceCard(item, route) {
+  const metrics = item.timeline ? '' : `
+    <ul class="metric-tags" aria-label="결과 지표">
+      ${item.metrics.map(metric => `<li class="metric-tag metric-${metric.state}">${text(metricKinds[metric.kind])} <strong>${text(metricValue(metric))}</strong></li>`).join('')}
+    </ul>`;
   return `
     <article class="case-card">
       <a class="case-link" href="${routeFor({ ...route, id: item.id })}">
         <div class="card-top"><span class="case-source">${text(item.project)}</span><span class="category-tag">${text(caseCategoryLabel(item))}</span></div>
         <div class="card-heading"><h3>${text(item.title)}</h3></div>
         <div class="card-body">
-          <p class="card-summary">${text(item.result)}</p>
-          <ul class="metric-tags" aria-label="결과 지표">
-            ${item.metrics.map(metric => `<li class="metric-tag metric-${metric.state}">${text(metricKinds[metric.kind])} <strong>${text(metricValue(metric))}</strong></li>`).join('')}
-          </ul>
+          <p class="card-summary">${text(item.timeline ? item.action : item.result)}</p>
+          ${metrics}
         </div>
         <span class="card-action">사례 보기<i class="chevron" aria-hidden="true"></i></span>
       </a>
@@ -176,7 +179,9 @@ function renderArea(area) {
   document.querySelector('.hero-intro').textContent = copy.intro;
   queryInput.placeholder = copy.placeholder;
   queryInput.labels[0].textContent = copy.queryLabel;
-  document.querySelector('#results-guide').textContent = copy.guide;
+  const guide = document.querySelector('#results-guide');
+  guide.textContent = copy.guide;
+  guide.hidden = !copy.guide;
   document.querySelector('#status-control').hidden = area !== 'ai';
   quickSearch.replaceChildren(...copy.quick.map(value => {
     const button = document.createElement('button');
@@ -220,7 +225,7 @@ function render() {
 
     const matching = allCases().filter(item => {
       const source = item.community ? 'personal' : 'github';
-      return caseArea(item) === route.area
+      return !item.archived && caseArea(item) === route.area
         && (!route.category || route.category === caseCategory(item))
         && (!route.source || route.source === source)
         && (!route.status || item.status === route.status)

@@ -109,8 +109,9 @@ def original(feed, raw):
 
 
 def seed_keys():
-    return {source[0] for item in SEEDS for feed in FEEDS
-            if (source := original(feed, item["source"][1]))}
+    urls = {item["source"][1] for item in SEEDS}
+    urls.update(url for item in SEEDS for step in item.get("timeline", ()) for _, url in step["sources"])
+    return {source[0] for url in urls for feed in FEEDS if (source := original(feed, url))}
 
 
 def feed_items(feed, data):

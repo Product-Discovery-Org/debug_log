@@ -97,6 +97,26 @@ function measurementContext(item, missing) {
 }
 
 function explorationDetail(item) {
+  const outcome = `<section class="story-section story-evidence result-proof"><h2>관측한 결과</h2><p>${text(item.result)}</p></section>`;
+  const sequence = item.timeline ? `
+    <section class="story-section">
+      <h2>어떤 글을 어떤 순서로 올렸나</h2>
+      <ol class="promotion-timeline">
+        ${item.timeline.map(step => `
+          <li>
+            <span class="promotion-date">${text(step.date)}</span>
+            <h3>${text(step.title)}</h3>
+            <p>${text(step.detail)}</p>
+            ${sectionSources(step.sources)}
+          </li>`).join('')}
+      </ol>
+    </section>
+    <section class="story-section"><h2>내 홍보에 적용한다면</h2><p>${text(item.takeaway)}</p></section>
+    ${outcome}` : `
+    <div class="detail-outcome">
+      <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
+      ${outcome}
+    </div>`;
   return `
     <div class="detail-heading">
       <div class="detail-kicker"><span class="category-tag">${text(caseCategoryLabel(item))}</span><span class="case-source">${text(item.project)}</span></div>
@@ -104,10 +124,7 @@ function explorationDetail(item) {
     </div>
     <article class="case-story" aria-label="사례 내용">
       <section class="story-section case-context"><h2>어떤 상황이었나</h2><p>${text(item.situation)}</p></section>
-      <div class="detail-outcome">
-        <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>
-        <section class="story-section story-evidence result-proof"><h2>관측한 결과</h2><p>${text(item.result)}</p></section>
-      </div>
+      ${sequence}
       <section class="story-section">
         <h2>결과 지표</h2>
         <dl class="metric-ledger">
