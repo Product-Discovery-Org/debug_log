@@ -4,15 +4,14 @@ from datetime import date
 import hashlib
 import json
 import re
-from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
+from urllib.parse import urlsplit
 
-from exploration import bounded
+from exploration import bounded, source_url
 import production_store
 
 
 STAGES = ("development", "launch", "promotion")
 MAX_STEPS = 8
-MAX_URL = 2048
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS launch_timeline_steps (
     case_id TEXT NOT NULL,
@@ -31,36 +30,6 @@ CREATE TABLE IF NOT EXISTS launch_recap_sources (
     PRIMARY KEY (case_id, source_key)
 )
 """
-
-
-def source_url(raw):
-    url = bounded(raw, "원문 링크", MAX_URL)
-    try:
-        link = urlsplit(url)
-    except ValueError as error:
-        raise ValueError("올바른 HTTPS 원문 주소를 입력해 주세요.") from error
-    if (link.scheme != "https" or not link.hostname or link.netloc.lower() != link.hostname
-            or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", link.hostname)
-            or (link.path in ("", "/") and not link.query) or re.search(r"[\s\\]", url)):
-        raise ValueError("프로필 주소 대신 HTTPS 게시물이나 글 주소를 입력해 주세요.")
-
-    host = link.hostname.removeprefix("www.")
-    if host in ("threads.com", "threads.net") or host.endswith((".threads.com", ".threads.net")):
-        post = re.fullmatch(r"/(@[a-zA-Z0-9_.]+)/post/([a-zA-Z0-9_-]+)/?", unquote(link.path))
-        if not post:
-            raise ValueError("Threads 게시물의 원문 링크를 입력해 주세요.")
-        return ["Threads 원문", f"https://www.threads.com/{post[1]}/post/{post[2]}"]
-    if host == "instagram.com" or host.endswith(".instagram.com"):
-        post = re.fullmatch(r"/(?:[a-zA-Z0-9_.]+/)?(p|reels?|tv)/([a-zA-Z0-9_-]+)/?", link.path)
-        if not post:
-            raise ValueError("Instagram 게시물이나 릴스의 원문 링크를 입력해 주세요.")
-        kind = "reel" if post[1] == "reels" else post[1]
-        label = "Instagram 릴스" if kind == "reel" else "Instagram 원문"
-        return [label, f"https://www.instagram.com/{kind}/{post[2]}/"]
-
-    query = urlencode([(key, value) for key, value in parse_qsl(link.query, keep_blank_values=True)
-                       if not key.lower().startswith("utm_") and key.lower() not in ("fbclid", "gclid")])
-    return [f"웹 원문 · {link.hostname}", urlunsplit(("https", link.hostname, link.path, query, ""))]
 
 
 def reviewed_step(raw):

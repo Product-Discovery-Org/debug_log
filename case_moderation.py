@@ -38,8 +38,8 @@ def managed_cases():
     personal = [
         {
             **item, "community": True,
-            "fix": item["change"] or "시도한 내용 미기록",
-            "limit": item["remaining"] or "작성자가 남은 범위를 적지 않음",
+            "fix": item.get("change") or "시도한 내용 미기록",
+            "limit": item.get("remaining") or "작성자가 남은 범위를 적지 않음",
         }
         for item in production_store.cases()
     ]

@@ -1,4 +1,7 @@
-const form = document.querySelector('#case-form');
+const params = new URLSearchParams(location.search);
+const isPromotion = params.get('area') === 'launch';
+const headingText = isPromotion ? '내 홍보 사례 올리기' : '내 사례 쓰기';
+const form = document.querySelector(isPromotion ? '#promotion-form' : '#case-form');
 const preview = document.querySelector('#case-preview');
 const pageHeading = document.querySelector('#write-heading');
 const writeIntro = document.querySelector('#write-intro');
@@ -7,9 +10,9 @@ const publish = document.querySelector('#publish-case');
 const edit = document.querySelector('#edit-case');
 const extra = document.querySelector('#write-extra');
 const cardSummary = document.querySelector('#preview-card-summary');
-const fields = ['title', 'tool', 'situation', 'change', 'evidence', 'remaining', 'status'];
-const params = new URLSearchParams(location.search);
-const from = params.get('from');
+const fields = isPromotion ? ['project', 'title', 'serviceUrl', 'promotionUrl', 'action', 'result']
+  : ['title', 'tool', 'situation', 'change', 'evidence', 'remaining', 'status'];
+const from = isPromotion ? null : params.get('from');
 let originCase;
 let storageKey;
 let draft;
@@ -42,6 +45,7 @@ function writerId() {
 }
 
 function synchronizeRequirements() {
+  if (isPromotion) return;
   const status = form.elements.status.value;
   form.elements.change.required = status !== 'open';
   form.elements.evidence.required = status === 'verified';
@@ -75,14 +79,19 @@ function showPreview(focus = true) {
   const { values } = draft;
   const title = document.querySelector('#preview-title');
   title.textContent = values.title;
-  document.querySelector('#preview-info').textContent = [values.tool, statuses[values.status]].filter(Boolean).join(' · ');
-  cardSummary.value = draft.cardSummary || suggestedCardSummary(values.situation);
+  document.querySelector('#preview-info').textContent = isPromotion ? values.project
+    : [values.tool, statuses[values.status]].filter(Boolean).join(' · ');
+  if (!isPromotion) cardSummary.value = draft.cardSummary || suggestedCardSummary(values.situation);
   const story = document.querySelector('#preview-story');
   story.replaceChildren();
-  for (const [label, content, style] of [
+  const sections = isPromotion ? [
+    ['실제로 한 일', values.action, ''], ['관측한 결과', values.result || '미공개', 'story-evidence'],
+    ['홍보 글 링크', values.promotionUrl, ''], ['서비스 링크', values.serviceUrl, ''],
+  ] : [
     ['발생한 상황', values.situation, ''], ['바꾼 것', values.change, ''],
     ['어디까지 확인했나', values.evidence, 'story-evidence'], ['남은 문제', values.remaining, 'story-limit'],
-  ]) {
+  ];
+  for (const [label, content, style] of sections) {
     if (!content) continue;
     const section = document.createElement('section');
     section.className = `story-section ${style}`;
@@ -151,10 +160,10 @@ edit.addEventListener('click', () => {
   storeDraft();
   preview.hidden = true;
   form.hidden = false;
-  pageHeading.textContent = '내 사례 쓰기';
-  document.title = '내 사례 쓰기 · 디버그로그';
+  pageHeading.textContent = headingText;
+  document.title = `${headingText} · 디버그로그`;
   writeIntro.hidden = false;
-  form.elements.situation.focus();
+  form.elements[isPromotion ? 'action' : 'situation'].focus();
 });
 
 publish.addEventListener('click', async () => {
@@ -162,10 +171,11 @@ publish.addEventListener('click', async () => {
   edit.disabled = true;
   feedback.textContent = '사례를 공개하고 있어요.';
   try {
-    const data = await send('publish', {
+    const publication = isPromotion ? { ...draft.values, area: 'launch' } : {
       ...draft.values, cardSummary: cardSummary.value.trim() || suggestedCardSummary(draft.values.situation),
-      id: draft.id, writer: writerId(), related: originCase?.related || originCase?.id || '',
-    });
+      related: originCase?.related || originCase?.id || '',
+    };
+    const data = await send('publish', { ...publication, id: draft.id, writer: writerId() });
     if (readStorage(storageKey)?.id === draft.id) localStorage.removeItem(storageKey);
     location.assign(`index.html#case/${data.id}`);
   } catch (error) {
@@ -186,12 +196,21 @@ async function initialize() {
       feedback.textContent = '연결된 사례를 불러오지 못했어요.';
     }
   }
-  storageKey = `casebook:record:${originCase?.id ?? 'new'}`;
+  if (isPromotion) {
+    pageHeading.textContent = headingText;
+    document.title = `${headingText} · 디버그로그`;
+    writeIntro.textContent = '서비스 링크와 실제로 올린 홍보 글을 남겨주세요. 아직 결과를 모르면 비워도 돼요.';
+    document.querySelector('#write-back').href = 'index.html#launch';
+    document.querySelector('#preview-origin').textContent = '직접 등록';
+    cardSummary.closest('.write-card-summary').hidden = true;
+  }
+  storageKey = `casebook:record:${isPromotion ? 'promotion' : originCase?.id ?? 'new'}`;
   draft = readStorage(storageKey) ?? {
-    id: crypto.randomUUID(), preview: false, values: { title: originCase?.title ?? '', status: 'open' },
+    id: crypto.randomUUID(), preview: false,
+    values: isPromotion ? {} : { title: originCase?.title ?? '', status: 'open' },
   };
   for (const key of fields) form.elements[key].value = draft.values[key] ?? '';
-  if (['tool', 'change', 'evidence', 'remaining'].some(key => draft.values[key])) extra.open = true;
+  if (!isPromotion && ['tool', 'change', 'evidence', 'remaining'].some(key => draft.values[key])) extra.open = true;
   synchronizeRequirements();
 
   if (originCase) {

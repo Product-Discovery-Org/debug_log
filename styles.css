@@ -544,3 +544,24 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
   .explore-page[data-area] .case-grid { grid-template-columns: minmax(0, 1fr); }
   .launch-card .case-link { padding: 15px; }
 }
+
+.launch-card-labels { display: flex; justify-content: end; gap: 4px; flex-wrap: wrap; }
+.launch-origin {
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--neutral-tint);
+  font-size: .8rem;
+  font-weight: 730;
+  white-space: nowrap;
+}
+.launch-origin.is-submitted { background: var(--accent-tint); color: var(--accent); }
+.launch-card-results .reported-result {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-block: 4px 7px;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}

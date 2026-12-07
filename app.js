@@ -195,7 +195,8 @@ function promotionScore(item, search) {
 }
 
 function card(item, route, promotionSearch) {
-  if (item.metrics) return promotionSearch ? launchCard(item, route, promotionSearch) : evidenceCard(item, route);
+  if (promotionSearch && (item.metrics || isPromotionSubmission(item))) return launchCard(item, route, promotionSearch);
+  if (item.metrics) return evidenceCard(item, route);
   const snippet = item.cardSummary || suggestedCardSummary(item.situation);
   const note = item.status === 'open' && (item.remaining || item.limit)
     ? ['남은 문제', item.remaining || item.limit]
@@ -240,31 +241,38 @@ function evidenceCard(item, route) {
 }
 
 function launchCard(item, route, search) {
-  const lead = item.metrics.find(metric => metricMatches(metric, search)) ?? item.metrics[0];
-  const remaining = item.metrics.filter(metric => metric !== lead);
+  const metrics = item.metrics ?? [];
+  const lead = metrics.find(metric => metricMatches(metric, search)) ?? metrics[0];
+  const remaining = metrics.filter(metric => metric !== lead);
   const observedConversion = conversionKinds.flatMap(kind => remaining.filter(
     metric => metric.kind === kind && hasObservedValue(metric),
   ));
-  const companion = (conversionKinds.includes(lead.kind) && remaining.find(metric => metric.kind === 'views'))
+  const companion = (conversionKinds.includes(lead?.kind) && remaining.find(metric => metric.kind === 'views'))
     || observedConversion[0] || remaining.find(metric => conversionKinds.includes(metric.kind)) || remaining[0];
-  const shown = companion ? [lead, companion] : [lead];
+  const shown = lead ? [lead, companion].filter(Boolean) : [];
 
   return `
     <article class="case-card launch-card">
       <a class="case-link" href="${routeFor({ ...route, id: item.id })}">
-        <div class="card-top"><span class="case-source">${text(item.project)}</span><span class="category-tag">${text(caseCategoryLabel(item))}</span></div>
+        <div class="card-top">
+          <span class="case-source">${text(item.project)}</span>
+          <div class="launch-card-labels">
+            ${launchOrigin(item)}
+            ${item.category ? `<span class="category-tag">${text(caseCategoryLabel(item))}</span>` : ''}
+          </div>
+        </div>
         <div class="card-heading"><h3>${text(item.title)}</h3></div>
         <div class="launch-card-action">
           <span>실제로 한 일</span>
           <p>${text(item.action)}</p>
         </div>
         <div class="launch-card-results">
-          <span>관측 결과</span>
-          <dl>${shown.map(metric => `
+          <span>${item.community ? '작성자가 남긴 결과' : '관측 결과'}</span>
+          ${shown.length ? `<dl>${shown.map(metric => `
             <div>
               <dt>${text(metric.label)}</dt>
               <dd><strong class="launch-metric metric-${metric.state}">${text(metricValue(metric))}</strong></dd>
-            </div>`).join('')}</dl>
+            </div>`).join('')}</dl>` : `<p class="reported-result">${text(item.result)}</p>`}
         </div>
         <span class="card-action">홍보 과정 보기<i class="chevron" aria-hidden="true"></i></span>
       </a>
@@ -272,6 +280,7 @@ function launchCard(item, route, search) {
 }
 
 function caseParticipation(item, route) {
+  if (isPromotionSubmission(item)) return '';
   const root = item.related || item.id;
   const linked = allCases().filter(other => other.id !== item.id && (other.related || other.id) === root);
   const topics = linked.map(other => `
@@ -319,7 +328,11 @@ function renderArea(area) {
   document.querySelector(isLaunch ? '#results-search' : '#hero-search').prepend(form);
   launchTopics.hidden = !isLaunch;
   document.querySelector('#category-control').hidden = isLaunch;
-  sourceFilters.hidden = isLaunch;
+  const writeAction = document.querySelector('#write-action');
+  writeAction.textContent = isLaunch ? '내 홍보 사례 올리기' : '내 사례 쓰기';
+  writeAction.href = isLaunch ? 'write.html?area=launch' : 'write.html';
+  sourceFilters.querySelector('[data-source=personal]').textContent = isLaunch ? '직접 등록' : '개인 사례';
+  sourceFilters.querySelector('[data-source=github]').textContent = isLaunch ? '수집 사례' : '공개 사례';
   document.querySelector('.hero-intro').textContent = copy.intro;
   queryInput.placeholder = copy.placeholder;
   queryInput.labels[0].textContent = copy.queryLabel;
@@ -477,9 +490,11 @@ async function refreshCases() {
     if (published.status === 'fulfilled') importedCases = published.value;
     if (personal.status === 'fulfilled') {
       communityCases = personal.value.map(item => {
+        const communityItem = { ...item, community: true };
+        if (isPromotionSubmission(communityItem)) return communityItem;
         const source = importedCases.find(original => original.id === item.related);
         return {
-          ...item, community: true,
+          ...communityItem,
           area: source?.area,
           category: source?.category,
           topic: source?.topic || '개인 경험',

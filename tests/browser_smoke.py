@@ -270,6 +270,63 @@ def manage_and_write(page, base):
     assert not any(item["id"] == record["id"] for item in page.request.get(base + "/api/community/public-cases").json())
 
 
+def submit_promotion(page, base):
+    page.goto(base + "/#launch")
+    gathered = page.locator("#case-list .case-card").filter(has_text="me:mory")
+    expect(gathered.locator(".launch-origin")).to_have_text("수집 사례")
+    page.get_by_role("link", name="내 홍보 사례 올리기").click()
+    expect(page.get_by_role("heading", name="내 홍보 사례 올리기")).to_be_visible()
+    form = page.locator("#promotion-form")
+    values = {
+        "project": "산책기록 테스트",
+        "title": "짧은 산책 데모를 공개했다",
+        "serviceUrl": "https://walk.example.com/",
+        "promotionUrl": "https://threads.net/@walker/post/WalkDemo?utm_source=fixture",
+        "action": "산책을 기록하는 장면을 올리고 첫 댓글에 앱 설치 링크를 달았어요.",
+    }
+    for name, value in values.items():
+        form.locator(f"[name={name}]").fill(value)
+    page.reload()
+    expect(form.locator("[name=serviceUrl]")).to_have_value(values["serviceUrl"])
+    form.get_by_role("button", name="미리보기").click()
+    expect(page.get_by_text("미공개", exact=True)).to_be_visible()
+    page.get_by_role("button", name="사례 공개하기").click()
+    expect(page).to_have_url(re.compile(r"/index.html#case/community-"))
+    detail = page.locator("#detail")
+    expect(detail.locator(".launch-origin")).to_have_text("직접 등록")
+    service = detail.get_by_role("link", name="서비스 방문")
+    expect(service).to_have_attribute("href", values["serviceUrl"])
+    expect(service).to_have_attribute("rel", re.compile(r"ugc.*noopener"))
+    expect(detail.get_by_role("link", name="Threads 원문")).to_have_attribute(
+        "href", "https://www.threads.com/@walker/post/WalkDemo",
+    )
+    public_path = page.url
+    records = page.request.get(base + "/api/community/cases").json()
+    saved, = [item for item in records if item["title"] == values["title"]]
+    assert saved["area"] == "launch" and saved["result"] == "미공개"
+    assert not any(item["id"] == saved["id"] for item in page.request.get(base + "/api/community/public-cases").json())
+
+    detail.get_by_role("link", name="사례 목록으로").click()
+    page.get_by_role("button", name="직접 등록").click()
+    own = page.locator("#case-list .case-card").filter(has_text=values["project"])
+    expect(own.locator(".launch-origin")).to_have_text("직접 등록")
+    expect(gathered).to_have_count(0)
+    page.get_by_role("button", name="수집 사례").click()
+    expect(own).to_have_count(0)
+    expect(gathered).to_be_visible()
+
+    page.goto(base + "/review.html")
+    page.get_by_label("운영자 접근 키").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    page.get_by_role("button", name=values["title"]).click()
+    expect(page.locator("#review-preview .launch-origin")).to_have_text("직접 등록")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="글 삭제").click()
+    expect(page.get_by_text("사이트에서 글을 삭제했어요.")).to_be_visible()
+    page.goto(public_path)
+    expect(page.get_by_text("이 사례를 찾을 수 없어요.")).to_be_visible()
+
+
 def fill_step(row, stage, date, title, url):
     row.get_by_role("combobox", name="단계", exact=True).select_option(stage)
     row.get_by_label("게시일").fill(date)
@@ -375,6 +432,7 @@ def smoke(base, local=False):
         explore(page, base)
         if local:
             manage_and_write(page, base)
+            submit_promotion(page, base)
             projects_from_links(page, base)
             threads_candidates(page, base)
             published_recaps(page, base)
