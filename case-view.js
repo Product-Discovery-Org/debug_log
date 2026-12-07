@@ -100,18 +100,19 @@ function explorationDetail(item) {
   const outcome = `<section class="story-section story-evidence result-proof"><h2>관측한 결과</h2><p>${text(item.result)}</p></section>`;
   const sequence = item.timeline ? `
     <section class="story-section">
-      <h2>어떤 글을 어떤 순서로 올렸나</h2>
+      <h2>${item.timeline.some(step => step.stage) ? '개발·출시·홍보 과정' : '어떤 글을 어떤 순서로 올렸나'}</h2>
       <ol class="promotion-timeline">
         ${item.timeline.map(step => `
           <li>
             <span class="promotion-date">${text(step.date)}</span>
+            ${step.stage ? `<span class="category-tag">${text(launchStages[step.stage])}</span>` : ''}
             <h3>${text(step.title)}</h3>
             <p>${text(step.detail)}</p>
             ${sectionSources(step.sources)}
           </li>`).join('')}
       </ol>
     </section>
-    <section class="story-section"><h2>내 홍보에 적용한다면</h2><p>${text(item.takeaway)}</p></section>
+    ${item.takeaway ? `<section class="story-section"><h2>내 홍보에 적용한다면</h2><p>${text(item.takeaway)}</p></section>` : ''}
     ${outcome}` : `
     <div class="detail-outcome">
       <section class="story-section result-change"><h2>실제로 한 일</h2><p>${text(item.action)}</p></section>

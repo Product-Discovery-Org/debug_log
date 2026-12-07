@@ -7,6 +7,7 @@ import re
 import github_cases
 import external_cases
 from exploration import SEEDS as EXPLORATION_SEEDS
+import launch_timeline
 import production_store
 
 
@@ -18,8 +19,19 @@ PUBLIC_ID = re.compile(r"(?:github-[a-f0-9]{20}|community-[a-f0-9-]{36})")
 
 def public_cases():
     removed = {row[0] for row in production_store.execute("SELECT id FROM removed_cases")}
-    return (external_cases.published_cases() + github_cases.published_cases()
-            + [item for item in ALL_SEEDS if item["id"] not in removed])
+    return launch_timeline.apply_entries(
+        external_cases.published_cases() + github_cases.published_cases()
+        + [item for item in ALL_SEEDS if item["id"] not in removed]
+    )
+
+
+def add_launch_source(case_id, body):
+    if not isinstance(case_id, str) or len(case_id) > 80:
+        raise ValueError("프로젝트 사례를 선택해 주세요.")
+    case = next((item for item in public_cases() if item["id"] == case_id), None)
+    if not case or case.get("area") != "launch" or case.get("archived") or not case.get("metrics"):
+        raise ValueError("공개된 출시·홍보 사례를 선택해 주세요.")
+    return launch_timeline.append_step(case, body)
 
 
 def managed_cases():

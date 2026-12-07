@@ -8,19 +8,25 @@ import unittest
 from unittest.mock import patch
 from xml.sax.saxutils import escape
 
-from case_moderation import public_cases, remove_case
+from case_moderation import add_launch_source, public_cases, remove_case
 from exploration import SEEDS, reviewed_fields
 import external_cases as external
 import github_cases
+import launch_timeline
 import production_store
 
 
 NOW = datetime(2026, 12, 7, 9, tzinfo=external.SEOUL)
 URL = "https://techblog.yogiyo.co.kr/a-launch-bbaacc001122"
 STORY = {
-    **SEEDS[8], "sourceChecked": True, "title": "원문을 검토한 출시 사례",
+    **{key: value for key, value in SEEDS[8].items() if key != "timeline"},
+    "sourceChecked": True, "title": "원문을 검토한 출시 사례",
     "source": ["요청에서 원문을 덮어쓸 수 없음", "https://example.com/test"],
 }
+
+
+def step(stage, day, url):
+    return {"stage": stage, "date": day, "title": f"{stage} 기록", "detail": "실제로 올린 글", "url": url}
 
 
 def rss(*items):
@@ -109,6 +115,7 @@ class ExternalCasesTests(unittest.TestCase):
         result = external.run_daily(fetch, now=NOW + timedelta(days=1))
         self.assertEqual(result["sources"], {
             external.FEEDS[0].name: "unavailable", external.FEEDS[1].name: "ok", external.FEEDS[2].name: "unavailable",
+            external.FEEDS[3].name: "unavailable", external.FEEDS[4].name: "unavailable",
         })
         self.assertEqual(result["queued"], 1)
         self.assertEqual({item["title"] for item in external.pending_cases()}, {"두 번째 피드", "기존 검토 대기"})
@@ -143,6 +150,58 @@ class ExternalCasesTests(unittest.TestCase):
             results = list(pool.map(lambda _: self.run_feed(("동시 수집", URL)), range(3)))
         self.assertEqual(sum(record["alreadyRun"] for record in results), 2)
         self.assertEqual(sum(record["queued"] for record in results), 1)
+
+    def test_atom_and_mixed_blog_feed(self):
+        atom, blog = external.FEEDS[3:]
+        data = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Launch log</title>
+            <link rel="self" href="https://unrelated.example/entry/1"/>
+            <link rel="alternate" href="https://fadongkwon.com/ko/posts/launch-log/"/>
+            </entry></feed>"""
+        (_, url, title), = external.feed_items(atom, data)
+        self.assertEqual((url, title), ("https://fadongkwon.com/ko/posts/launch-log", "Launch log"))
+        self.assertEqual(list(external.feed_items(blog, rss(("일상", f"https://{blog.host}/entry/daily")))), [])
+        self.assertEqual(len(list(external.feed_items(blog, rss(("앱 출시", f"https://{blog.host}/entry/launch"))))), 1)
+
+    def test_project_publication_and_append_across_sources(self):
+        first = step("development", "2026-10-01", "https://blog.example.com/build")
+        release = step("launch", "2026-10-05", "https://www.threads.net/@maker/post/A1b?x=1")
+        promotion = step("promotion", "2026-10-10", "https://www.instagram.com/maker/reel/XY2/?igsh=token")
+        case_id = external.publish_project({**STORY, "timeline": [release, first]})["id"]
+        add_launch_source(case_id, {"step": promotion, "sourceChecked": True})
+        item = next(item for item in public_cases() if item["id"] == case_id)
+        self.assertEqual([entry["stage"] for entry in item["timeline"]], ["development", "launch", "promotion"])
+        self.assertEqual([entry["sources"][0][1] for entry in item["timeline"]], [
+            first["url"], "https://www.threads.com/@maker/post/A1b", "https://www.instagram.com/reel/XY2/",
+        ])
+        alias = {**promotion, "url": "https://instagram.com/reel/XY2?igsh=other"}
+        with self.assertRaises(ValueError):
+            add_launch_source(case_id, {"step": alias, "sourceChecked": True})
+        remove_case(case_id)
+        with self.assertRaises(ValueError):
+            add_launch_source(case_id, {"step": promotion, "sourceChecked": True})
+
+    def test_append_to_older_seed_inserts_in_date_order_and_dedupes_rss(self):
+        self.run_feed(("연결할 회고", URL))
+        case_id = "everynoti-threads"
+        draft = step("development", "2026-10-02", URL)
+        self.assertEqual(len(external.pending_cases()), 1)
+        with self.assertRaises(ValueError):
+            add_launch_source(SEEDS[0]["id"], {"step": draft, "sourceChecked": True})
+        add_launch_source(case_id, {"step": draft, "sourceChecked": True})
+        self.assertEqual(external.pending_cases(), [])
+        updated = next(item for item in public_cases() if item["id"] == case_id)
+        self.assertEqual(updated["timeline"][0]["date"], "2026-10-02")
+        self.assertEqual(updated["timeline"][1]["date"], "2026년 12월 5일")
+        self.assertEqual(self.run_feed(("같은 회고", URL), now=NOW + timedelta(days=1))["queued"], 0)
+
+    def test_link_validation_for_timeline(self):
+        for link in ("http://www.threads.com/@maker/post/example", "https://www.threads.com/@maker",
+                     "https://www.instagram.com/maker", "https://instagram.com@web.example/a",
+                     "https://instagram.com\\@web.example/a"):
+            with self.subTest(link=link), self.assertRaises(ValueError):
+                launch_timeline.source_url(link)
+        with self.assertRaises(ValueError):
+            launch_timeline.reviewed_step(step("launch", "2026-02-30", URL))
 
     def test_review_checks_input_and_separates_zero_from_undisclosed(self):
         for broken in (

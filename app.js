@@ -80,7 +80,9 @@ function matchesQuery(item, query) {
 
   const words = searchable([item.title, item.topic, item.project, item.tool, item.keywords, item.cardSummary,
     caseCategoryLabel(item), item.action, item.result, item.period, item.scope,
-    ...(item.timeline ?? []).flatMap(step => [step.title, step.detail]),
+    ...(item.timeline ?? []).flatMap(step => [
+      launchStages[step.stage], step.title, step.detail, ...step.sources.map(([label]) => label),
+    ]),
     ...((item.metrics ?? []).map(metric => `${metricKinds[metric.kind]} ${metric.label} ${metricValue(metric)}`)),
   ].filter(Boolean).join(' '));
   if (words.includes(phrase) || words.replaceAll(' ', '').includes(phrase.replaceAll(' ', ''))) return true;
