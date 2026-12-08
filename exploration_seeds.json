@@ -2207,5 +2207,538 @@
       "https://techblog.yogiyo.co.kr/product-engineer-%ED%8C%8C%EC%9D%BC%EB%9F%BF-%ED%9A%8C%EA%B3%A0-7%EC%9D%BC-%EB%A7%8C%EC%97%90-%EB%A7%8C%EB%93%A0-%EA%B8%B0%EB%8A%A5%EC%9D%84-%EB%8B%A4%EC%84%AF-%EB%8B%AC-%EB%92%A4%EC%97%90-%EB%82%B4%EB%A6%AC%EA%B8%B0%EA%B9%8C%EC%A7%80-91a3af71a2a4"
     ],
     "archived": true
+  },
+  {
+    "id": "audiovisualizer-threads-usage-scene",
+    "area": "launch",
+    "category": "solo",
+    "project": "AudioVisualizer",
+    "title": "기능 소개를 바꿔 오래된 아이폰으로 실제 쓰는 장면을 올렸다",
+    "keywords": "해외 일본 Threads 스레드 팔로워 적음 기능 영상 시연",
+    "situation": "일본에서 혼자 만든 iOS 오디오 시각화 앱이다. 10월 홍보 당시 계정은 팔로워 180명대였고 앱은 평소 하루 1건이 내려받힐까 말까 했다.",
+    "action": "업데이트 기능을 나열하던 글을 줄이고, 서랍 속 아이폰을 책상이나 차 안에서 오디오 장비처럼 쓰는 짧은 영상을 올렸다. 후속 글에서는 같은 형식에서 음악을 바꾸거나 첫 줄을 질문으로 열었다.",
+    "timeline": [
+      {
+        "stage": "promotion",
+        "date": "2026년 10월 초 이전",
+        "title": "초기에는 새 기능과 화면 녹화를 소개했다",
+        "detail": "업데이트에서 추가한 디자인을 첫 줄에 쓰고 화면 녹화를 붙였다. 10월 기록에서 평소 게시물은 조회 수백 회 수준이었다고 적었다.",
+        "sources": [
+          [
+            "개발자 회고 · 10월 첫 영상",
+            "https://note.com/masatx/n/ndd8a21917c2d"
+          ],
+          [
+            "개발자 회고 · 11월 게시물별 반응",
+            "https://note.com/masatx/n/n10252a087b98"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 10월 초",
+        "title": "오래된 아이폰이 책상 위 오디오 장비가 되는 영상",
+        "detail": "집에 놀고 있는 아이폰이 있느냐는 질문으로 시작해 실제 기기에서 오디오 미터가 움직이는 장면을 보여줬다. 작성자가 기록한 조회는 약 4.3만 회, 당일 다운로드는 84건이었다.",
+        "sources": [
+          [
+            "Threads 원문",
+            "https://www.threads.com/@masatx/post/DeSbOA2jwPF"
+          ],
+          [
+            "개발자 회고 · 10월 첫 영상",
+            "https://note.com/masatx/n/ndd8a21917c2d"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 10월 후속 글",
+        "title": "같은 사용 상황을 후속 글로 보여줬다",
+        "detail": "비슷한 관점으로 다시 올린 날에는 다운로드 154건을 기록했다고 월간 회고에 적었다. 후속 글의 개별 원문은 회고에 따로 연결돼 있지 않다.",
+        "sources": [
+          [
+            "개발자 회고 · 10월 후속 게시",
+            "https://note.com/masatx/n/n6d3c937cfc62"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 11월 6~15일",
+        "title": "차 안 영상과 글의 첫 줄을 바꿔 올렸다",
+        "detail": "11월 6일 새로 찍은 차 안 영상은 47,110회 조회됐고 당일 다운로드는 295건이었다. 11일에는 같은 형식에서 음악을 바꿔 7,488회, 15일에는 질문으로 여는 문안으로 171,886회를 기록했다.",
+        "sources": [
+          [
+            "개발자 회고 · 11월 게시물별 반응",
+            "https://note.com/masatx/n/n10252a087b98"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "기능을 소개할 때 어떤 물건을 어디에 두고 쓸 수 있는지 한 장면으로 찍어볼 수 있다. 다음 글은 영상이나 첫 문장 중 한 가지만 바꿔야 어떤 차이가 있었는지 비교하기 쉽다.",
+    "result": "10월 첫 시연 글 게시일 다운로드 84건, 비슷한 후속 글 게시일 154건이었다. 11월 6일 차 안 영상 게시일에는 295건, 다음 날 앱 내 구매는 30건이었다.",
+    "period": "2026년 10월 첫 시연과 후속 글, 11월 6~15일 추가 실험",
+    "denominator": "조회는 개별 게시물 단위다. 다운로드와 구매는 해당 날짜의 앱 전체 집계다.",
+    "scope": "제작자가 공개한 집계다. 게시물 조회자와 설치자가 같은 개인인지, 첫 문장의 변경만으로 반응이 달라졌는지는 확인할 수 없다.",
+    "metrics": [
+      {
+        "kind": "download",
+        "label": "10월 첫 시연 게시일 다운로드",
+        "state": "reported",
+        "value": "84건"
+      },
+      {
+        "kind": "download",
+        "label": "10월 후속 글 게시일 다운로드",
+        "state": "reported",
+        "value": "154건"
+      },
+      {
+        "kind": "download",
+        "label": "11월 6일 게시일 다운로드",
+        "state": "reported",
+        "value": "295건"
+      },
+      {
+        "kind": "views",
+        "label": "11월 11일 음악 변경 게시글 조회",
+        "state": "reported",
+        "value": "7,488회"
+      },
+      {
+        "kind": "views",
+        "label": "11월 15일 질문형 게시글 조회",
+        "state": "reported",
+        "value": "171,886회"
+      }
+    ],
+    "source": [
+      "개발자 회고 · 11월 게시물별 반응",
+      "https://note.com/masatx/n/n10252a087b98"
+    ]
+  },
+  {
+    "id": "plainwalk-threads-multilingual",
+    "area": "launch",
+    "category": "solo",
+    "project": "PlainWalk",
+    "title": "다국어 소개 글을 올리고 산책을 즐기는 사람들의 글에서 대화했다",
+    "keywords": "해외 일본 Threads 스레드 다국어 첫 유저 인스타그램 산책",
+    "situation": "일본의 1인 개발자가 걸어본 길을 지도에 남기는 산책 앱을 출시했다.",
+    "action": "Threads에 산책 앱의 콘셉트 이미지를 게시하고, 산책 사진이나 러닝을 올리는 사람과 대화했다. 같은 계정에서 한국어·일본어·영어로 글을 썼고, 이후 X와 Instagram 등으로 넓혔다.",
+    "timeline": [
+      {
+        "stage": "launch",
+        "date": "2026년 8월 15일",
+        "title": "산책 앱을 출시하고 첫 홍보 이미지를 만들었다",
+        "detail": "걸어본 길만 지도에 나타나는 기능을 설명할 콘셉트 이미지를 만들고 Threads에 올렸다.",
+        "sources": [
+          [
+            "개발자 회고 · PlainWalk 출시 3개월",
+            "https://note.com/conta_engineer/n/n6d822e0dabfd"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 8월 출시 직후",
+        "title": "산책 사진과 러닝 글을 읽고 댓글로 대화했다",
+        "detail": "글에 나온 동네를 걸으면 걸어본 길이 지도에 남는다는 식으로 상대의 글에 맞춰 앱을 소개했다. 별도 계정 없이 일본어·영어·한국어로 자체 글도 올렸다. 첫 유입에서 약 1,000명이 사용을 시작했다고 회고했다.",
+        "sources": [
+          [
+            "개발자 회고 · PlainWalk 출시 3개월",
+            "https://note.com/conta_engineer/n/n6d822e0dabfd"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 하반기 후속 홍보",
+        "title": "X와 Instagram에서 다른 형식으로 소개했다",
+        "detail": "X 게시물은 약 100만 회 재생 뒤 약 4,000명이 늘었다고 보고했다. Instagram은 당시 팔로워 약 48명, 통상 500~3,000회 재생이었으며, 특정 릴스 게시 뒤 하루 만에 팔로워 2,000명을 넘겼다.",
+        "sources": [
+          [
+            "개발자 회고 · PlainWalk 출시 3개월",
+            "https://note.com/conta_engineer/n/n6d822e0dabfd"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "앱과 관련된 취미 글을 찾았다면 상대 글의 장소나 활동을 읽고, 그 상황에서 앱이 어떤 일을 해주는지 한 문장으로 설명할 수 있다. 다국어 글과 댓글 대화의 유입을 따로 기록하면 어떤 행동이 도움이 됐는지 구분할 수 있다.",
+    "result": "Threads 초기 활동에서 약 1,000명이 사용을 시작했다고 보고했다. 후속 Instagram 릴스 게시 뒤에는 하루 만에 팔로워 2,000명을 넘겼다.",
+    "period": "2026년 8월 15일 출시부터 11월 7일 회고까지",
+    "denominator": "초기 사용 시작 인원은 제작자의 보고다. Instagram 팔로워는 계정 지표다.",
+    "scope": "회고에 첫 Threads 게시물의 직접 링크나 언어별 설치 집계는 없다. 약 1,000명에 대한 사용 시작 정의와 개별 댓글의 기여는 미공개다.",
+    "metrics": [
+      {
+        "kind": "acquisition",
+        "label": "Threads 초기 사용 시작",
+        "state": "reported",
+        "value": "약 1,000명"
+      },
+      {
+        "kind": "views",
+        "label": "초기 Instagram 게시물의 일반적인 재생",
+        "state": "reported",
+        "value": "500~3,000회"
+      },
+      {
+        "kind": "acquisition",
+        "label": "릴스 게시 후 Instagram 계정 팔로워",
+        "state": "reported",
+        "value": "2,000명 초과"
+      }
+    ],
+    "source": [
+      "개발자 회고 · PlainWalk 출시 3개월",
+      "https://note.com/conta_engineer/n/n6d822e0dabfd"
+    ]
+  },
+  {
+    "id": "takumaru-threads-views-installs",
+    "area": "launch",
+    "category": "solo",
+    "project": "타쿠마루 선생 (タクまる先生)",
+    "title": "시험 팁은 24.6만 회 읽혔고 설치는 광고 쪽에 몰렸다",
+    "keywords": "해외 일본 Threads 스레드 조회수 다운로드 설치 전환 반응 부족 자격증",
+    "situation": "일본 부동산 자격시험 학습 앱을 만든 개발자가 출시 공지와 학습 팁, 소개 페이지, 앱 광고를 시험했다.",
+    "action": "Threads에서 출시를 알린 뒤 시험에 도움이 될 내용을 매일 올렸다. 전 범위를 고르게 공부하는 전략을 재고하라는 글의 반응이 컸고, 별도로 Google 앱 광고에 연습문제 수를 적고 홍보 영상도 사용했다.",
+    "timeline": [
+      {
+        "stage": "promotion",
+        "date": "2026년 초기 홍보",
+        "title": "출시 소식을 알리는 글을 올렸다",
+        "detail": "제작자가 회고에서 비교 기준으로 공개한 알림 글은 157회 조회됐다.",
+        "sources": [
+          [
+            "개발자 회고 · 채널별 홍보 결과",
+            "https://note.com/prime_snail8275/n/nc29952e4bbbc"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 시험 전 30일",
+        "title": "매일 글을 쓰며 시험 준비에 바로 쓰는 팁을 올렸다",
+        "detail": "전 범위를 다루는 전략에 문제를 제기한 게시물은 3.2만 회, 30일간 전체 Threads 게시물은 24.6만 회 조회됐다. 소개 페이지 방문의 약 80%가 Threads 경유였다.",
+        "sources": [
+          [
+            "개발자 회고 · 채널별 홍보 결과",
+            "https://note.com/prime_snail8275/n/nc29952e4bbbc"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 9월 15일부터 약 한 달",
+        "title": "광고에서는 연습문제 수와 기존 홍보 영상을 보여줬다",
+        "detail": "문제 2,000개와 기출 500개처럼 시험 준비에 필요한 규모를 소재에 적고 영상도 재사용했다. 광고 대시보드가 집계한 설치는 605건이었다.",
+        "sources": [
+          [
+            "개발자 회고 · 채널별 홍보 결과",
+            "https://note.com/prime_snail8275/n/nc29952e4bbbc"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "찾아온 사람이 앱을 설치하는지도 보려면 게시물 조회, 소개 페이지 방문, 스토어 설치를 따로 기록할 수 있다. 시험 팁을 소개하는 글과 연습문제 수를 보여주는 소재는 독자가 하려는 행동이 서로 다를 수 있다.",
+    "result": "Threads 30일 조회 24.6만 회와 소개 페이지 방문 약 80%를 기록했다. 제작자가 광고 보고값을 Play 설치에서 빼 추정한 전체 비광고 설치는 약 5%였다. Threads 단독 설치 건수는 공개하지 않았다.",
+    "period": "Threads 30일 인사이트와 2026년 9월 15일 이후 약 한 달의 광고 집계",
+    "denominator": "24.6만 회는 Threads 게시물 조회 합계다. 비광고 설치 약 5%는 같은 시기의 Google Play 설치를 기준으로 한다.",
+    "scope": "비광고 설치에는 Threads 외 채널도 포함된다. 조회 대비 설치율과 Threads 단독 설치 건수는 계산할 수 없다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "첫 출시 알림 글 조회",
+        "state": "reported",
+        "value": "157회"
+      },
+      {
+        "kind": "views",
+        "label": "30일 Threads 전체 게시물 조회",
+        "state": "reported",
+        "value": "24.6만 회"
+      },
+      {
+        "kind": "acquisition",
+        "label": "Threads 경유 소개 페이지 방문 비중",
+        "state": "reported",
+        "value": "약 80%"
+      },
+      {
+        "kind": "download",
+        "label": "Google 광고 보고 설치",
+        "state": "reported",
+        "value": "605건"
+      },
+      {
+        "kind": "download",
+        "label": "Threads 단독 설치",
+        "state": "undisclosed"
+      }
+    ],
+    "source": [
+      "개발자 회고 · 채널별 홍보 결과",
+      "https://note.com/prime_snail8275/n/nc29952e4bbbc"
+    ]
+  },
+  {
+    "id": "flipperhelper-reddit-search-content",
+    "area": "launch",
+    "category": "solo",
+    "project": "FlipperHelper",
+    "title": "리셀러 게시판에서 첫 사용자를 모으고 검색되는 글을 쌓았다",
+    "keywords": "해외 영문 리셀 레딧 Reddit 첫 사용자 블로그 SEO 검색 유입",
+    "situation": "중고 물품을 재판매하는 사람의 매입·지출·수익을 기록하는 무료 앱이다. 광고비 없이 작은 리셀러 커뮤니티에서 시작했다.",
+    "action": "출시 후 Reddit의 리셀러 커뮤니티에 알렸다. 같은 커뮤니티에 반복해서 올릴 때 광고처럼 읽히는 한계를 느낀 뒤, 실제 검색량이 있는 리셀 문제를 골라 사이트에 가이드를 쌓았다.",
+    "timeline": [
+      {
+        "stage": "launch",
+        "date": "2026년 3월 출시 직후",
+        "title": "홍보 전 나흘의 다운로드를 확인했다",
+        "detail": "출시하고 별도로 알리기 전 4일간 다운로드 1건을 기록했다.",
+        "sources": [
+          [
+            "개발자 기록 · 출시 25일의 다운로드",
+            "https://dev.to/grommash9/i-asked-chatgpt-why-it-doesnt-recommend-my-app-then-automated-it-308"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 3월 25~26일 이후",
+        "title": "Reddit 글을 올리고 이후 18일을 관찰했다",
+        "detail": "리셀러 커뮤니티에서 관심을 받은 게시물 이후 18일간 50건을 기록했다. 후속 회고에서 같은 소규모 게시판에 계속 올리면 광고처럼 보이는 점을 한계로 꼽았다.",
+        "sources": [
+          [
+            "개발자 기록 · 출시 25일의 다운로드",
+            "https://dev.to/grommash9/i-asked-chatgpt-why-it-doesnt-recommend-my-app-then-automated-it-308"
+          ],
+          [
+            "개발자 회고 · 광고 없이 홍보한 네 달",
+            "https://dev.to/grommash9/four-months-of-trying-to-get-users-for-a-free-app-with-no-ad-budget-what-actually-worked-7a0"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 7월 회고까지",
+        "title": "검색량을 확인한 리셀 주제로 가이드를 썼다",
+        "detail": "검색 아이디어를 Google Keyword Planner로 확인했다. 실제 경험을 음성 메모로 남겨 정리한 뒤 사이트 글로 올렸다. 네 달 회고에서 사이트 방문 약 5분의 1이 Google 경유라고 보고했다.",
+        "sources": [
+          [
+            "개발자 회고 · 광고 없이 홍보한 네 달",
+            "https://dev.to/grommash9/four-months-of-trying-to-get-users-for-a-free-app-with-no-ad-budget-what-actually-worked-7a0"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "게시판 하나에서 첫 다운로드를 확인했다면, 그 게시판에서 반복해서 보이는 질문 한 가지를 검색 가능한 가이드로 바꿔볼 수 있다. 사이트에 들어온 사람과 앱을 내려받은 사람의 수는 따로 봐야 한다.",
+    "result": "홍보 전 4일간 다운로드 1건, Reddit 게시 뒤 18일간 50건이었다. 네 달 회고 시점에 누적 약 360건을 보고했다.",
+    "period": "2026년 3월 출시 직후부터 7월 네 달 회고까지",
+    "denominator": "출시 직후와 게시 뒤 집계 기간은 각각 4일과 18일이다. Google 약 20%는 사이트 방문 비중이다.",
+    "scope": "개발자 회고의 시점별 다운로드다. Reddit 글의 순증이나 검색 가이드별 설치는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "download",
+        "label": "출시 후 홍보 전 4일 다운로드",
+        "state": "reported",
+        "value": "1건"
+      },
+      {
+        "kind": "download",
+        "label": "Reddit 게시 뒤 18일 다운로드",
+        "state": "reported",
+        "value": "50건"
+      },
+      {
+        "kind": "download",
+        "label": "네 달 누적 다운로드",
+        "state": "reported",
+        "value": "약 360건"
+      },
+      {
+        "kind": "acquisition",
+        "label": "Google 경유 사이트 방문 비중",
+        "state": "reported",
+        "value": "약 20%"
+      }
+    ],
+    "source": [
+      "개발자 회고 · 광고 없이 홍보한 네 달",
+      "https://dev.to/grommash9/four-months-of-trying-to-get-users-for-a-free-app-with-no-ad-budget-what-actually-worked-7a0"
+    ],
+    "references": [
+      [
+        "개발자 기록 · 출시 25일의 다운로드",
+        "https://dev.to/grommash9/i-asked-chatgpt-why-it-doesnt-recommend-my-app-then-automated-it-308"
+      ]
+    ]
+  },
+  {
+    "id": "bonsai-launch-storage-threads",
+    "area": "launch",
+    "category": "solo",
+    "project": "Bonsai",
+    "title": "앱 소개 글은 외면받았고 저장 공간 질문에서는 실제 사용자를 만났다",
+    "keywords": "해외 영문 레딧 Reddit Product Hunt 댓글 홍보 첫 출시 앱 저장공간",
+    "situation": "아이폰 저장 공간을 정리하는 앱의 1인 개발자는 제품을 만들고 나서 처음으로 홍보를 시작했다.",
+    "action": "Reddit에 앱을 소개하고 블로그와 Product Hunt도 열었다. 일반적인 앱 소개에서 호응을 얻기 어렵자 아이폰 저장 공간 문제를 해결하려는 구체적인 게시판 대화와 기술 블로거 개별 연락을 시도했다.",
+    "timeline": [
+      {
+        "stage": "launch",
+        "date": "2024년 9월 출시 후 첫 달",
+        "title": "첫 주와 첫 달 다운로드를 확인했다",
+        "detail": "앱을 공개한 첫 주에는 다운로드 23건, 첫 달에는 147건을 기록했다.",
+        "sources": [
+          [
+            "개발자 회고 · Bonsai 출시와 초기 홍보",
+            "https://bonsai.vishalvshekkar.com/blog/lessons-from-solo-developer/"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2024년 출시 이후",
+        "title": "Reddit 앱 소개와 Product Hunt를 시험했다",
+        "detail": "Reddit에 소개 글을 올렸으나 비슷한 저장 공간 앱이 이미 있다는 반응을 받았다. Product Hunt에서는 추천 47개와 전환 3건을 보고했다.",
+        "sources": [
+          [
+            "개발자 회고 · Bonsai 출시와 초기 홍보",
+            "https://bonsai.vishalvshekkar.com/blog/lessons-from-solo-developer/"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2024년 출시 이후 후속 시도",
+        "title": "저장 공간을 비우려는 사람들의 질문에 들어갔다",
+        "detail": "아이폰 저장 공간 문제를 다루는 글에서 사용자가 들어오기 시작했다고 회고했다. 기술 블로거에게 개별로 연락했을 때는 20명 중 1명꼴로 답장을 받았다.",
+        "sources": [
+          [
+            "개발자 회고 · Bonsai 출시와 초기 홍보",
+            "https://bonsai.vishalvshekkar.com/blog/lessons-from-solo-developer/"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "앱 출시 소식을 받을 개발자 커뮤니티 외에 실제 사용자가 문제를 묻는 게시판을 찾아보자. 그 대화에서 상황에 맞는 해결 방법부터 설명하고, 답장과 설치를 각각 기록할 수 있다.",
+    "result": "첫 주 다운로드 23건, 첫 달 147건이었다. Product Hunt 추천은 47개, 개발자가 전환으로 기록한 결과는 3건이었다.",
+    "period": "2024년 9월 출시와 이후 초기 홍보 회고",
+    "denominator": "다운로드는 앱 전체 집계다. Product Hunt 추천과 전환은 개발자가 회고에서 따로 적은 수치다.",
+    "scope": "Product Hunt 전환의 정확한 정의와 저장 공간 게시판 댓글별 설치 건수는 공개되지 않았다.",
+    "metrics": [
+      {
+        "kind": "download",
+        "label": "출시 첫 주 다운로드",
+        "state": "reported",
+        "value": "23건"
+      },
+      {
+        "kind": "download",
+        "label": "출시 첫 달 다운로드",
+        "state": "reported",
+        "value": "147건"
+      },
+      {
+        "kind": "operations",
+        "label": "Product Hunt 추천",
+        "state": "reported",
+        "value": "47개"
+      },
+      {
+        "kind": "operations",
+        "label": "Product Hunt 전환(정의 미공개)",
+        "state": "reported",
+        "value": "3건"
+      }
+    ],
+    "source": [
+      "개발자 회고 · Bonsai 출시와 초기 홍보",
+      "https://bonsai.vishalvshekkar.com/blog/lessons-from-solo-developer/"
+    ]
+  },
+  {
+    "id": "gainframe-progress-photos-vs-clips",
+    "area": "launch",
+    "category": "solo",
+    "project": "GainFrame",
+    "title": "틱톡 클립은 113만 회 재생됐지만 다운로드가 비슷했다",
+    "keywords": "해외 영문 틱톡 TikTok 레딧 Reddit 조회수 다운로드 설치 전환 광고 사진",
+    "situation": "운동 전후 사진을 기록하는 앱의 제작자가 유료 숏폼 클립과 자신이 직접 올린 운동 사진이 앱 지표에 어떻게 나타나는지 비교했다.",
+    "action": "Reddit 운동 게시판에는 실제 운동 전후 사진을 직접 공유했다. TikTok에서는 크리에이터에게 클립 제작비를 지불했고, 게시물 조회와 App Store의 다른 앱 경유 다운로드를 따로 확인했다.",
+    "timeline": [
+      {
+        "stage": "promotion",
+        "date": "2026년 3월 19일",
+        "title": "운동 게시판에 자신의 변화 사진을 올렸다",
+        "detail": "3월 19일 r/WorkoutRoutines에 전후 사진을 올렸다. 평소 일일 다운로드가 13건 정도였는데 30건과 23건을 기록했다고 회고했다.",
+        "sources": [
+          [
+            "개발자 회고 · GainFrame 채널별 실험",
+            "https://gainframe.app/blog/9365-on-marketing-what-moved-downloads/"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 9월 4일",
+        "title": "다섯 운동 게시판에 사진을 공유했다",
+        "detail": "앱 이름을 언급하지 않은 글이 대부분이었다. 평소 약 46건이던 다운로드는 당일 74건, 이후 3일간 신규 유료 구독은 24건이었다.",
+        "sources": [
+          [
+            "개발자 회고 · GainFrame 채널별 실험",
+            "https://gainframe.app/blog/9365-on-marketing-what-moved-downloads/"
+          ]
+        ]
+      },
+      {
+        "stage": "promotion",
+        "date": "2026년 9월 이후",
+        "title": "유료 TikTok 클립의 조회와 스토어 지표를 대조했다",
+        "detail": "183명의 크리에이터가 올린 클립 1,489개는 113만 회 재생됐다. 클립만 운영한 주에도 다른 앱 경유 설치는 주 34~44건으로 이전 구간과 비슷했다.",
+        "sources": [
+          [
+            "개발자 회고 · GainFrame 채널별 실험",
+            "https://gainframe.app/blog/9365-on-marketing-what-moved-downloads/"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "영상 조회가 크게 늘면 영상 링크가 들어오는 스토어 경로를 같은 기간의 평소 수치와 대조할 수 있다. 제품을 실제로 쓰는 사람이 이해할 만한 전후 사진도 하루를 정해 별도로 기록해볼 수 있다.",
+    "result": "TikTok 유료 클립 조회는 113만 회였고 다른 앱 경유 설치는 주 34~44건으로 비슷했다. Reddit 사진을 공유한 날은 전체 다운로드 74건, 이후 3일간 신규 유료 구독 24건을 기록했다.",
+    "period": "2026년 3월과 9월 Reddit 게시, 9월 이후 TikTok 클립 운영",
+    "denominator": "113만 회는 여러 크리에이터의 클립 합계이며, 다른 앱 경유 설치에는 TikTok 이외 경로가 포함될 수 있다. Reddit 게시일 다운로드와 구독은 앱 전체 집계다.",
+    "scope": "같은 사람의 조회·설치·구독을 연결한 비교가 아니다. 제작자는 여러 캠페인을 운영했으며 경로가 기록되지 않은 구매가 많았다고 밝혔다.",
+    "metrics": [
+      {
+        "kind": "views",
+        "label": "유료 TikTok 클립 합산 조회",
+        "state": "reported",
+        "value": "113만 회"
+      },
+      {
+        "kind": "download",
+        "label": "클립만 운영한 주의 다른 앱 경유 설치",
+        "state": "reported",
+        "value": "주 34~44건"
+      },
+      {
+        "kind": "download",
+        "label": "Reddit 사진 게시일 전체 다운로드",
+        "state": "reported",
+        "value": "74건"
+      },
+      {
+        "kind": "sales",
+        "label": "Reddit 사진 게시 후 3일 전체 신규 유료 구독",
+        "state": "reported",
+        "value": "24건"
+      }
+    ],
+    "source": [
+      "개발자 회고 · GainFrame 채널별 실험",
+      "https://gainframe.app/blog/9365-on-marketing-what-moved-downloads/"
+    ]
   }
 ]
