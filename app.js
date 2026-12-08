@@ -52,8 +52,8 @@ const areaCopy = {
     eyebrow: '1인·소규모 팀 홍보 사례',
     resultsTitle: '홍보 사례 탐색',
     image: 'images/promotion-hero.jpg',
-    intro: '첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.',
-    placeholder: '상황을 적어보세요',
+    intro: '첫 홍보 글과 후속 실험에서 얻은 조회·설치·가입·결제 결과를 살펴보세요.',
+    placeholder: '홍보 상황이나 고민을 적어보세요',
     queryLabel: '홍보 고민, 방식 또는 서비스 검색',
     quick: ['첫 글이 막혀요', '댓글이 안 달려요', '팔로워가 적어요', '설치로 안 이어져요'],
     guide: '',
@@ -329,6 +329,11 @@ function scrollToSection(section) {
   section.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 
+function showResults() {
+  resultsTitle.focus({ preventScroll: true });
+  scrollToSection(results);
+}
+
 function renderArea(area) {
   if (previousArea === area) return;
   const copy = areaCopy[area];
@@ -341,9 +346,6 @@ function renderArea(area) {
   const illustration = document.querySelector('#area-image');
   if (illustration.getAttribute('src') !== copy.image) illustration.src = copy.image;
   document.querySelector('#browse-launch').hidden = !isLaunch;
-  document.querySelector('#hero-search').hidden = isLaunch;
-  document.querySelector('#results-search').hidden = !isLaunch;
-  document.querySelector(isLaunch ? '.promotion-search-controls' : '#hero-search').append(form, quickSearch);
   document.querySelector('#category-control').hidden = isLaunch;
   const writeAction = document.querySelector('#write-action');
   writeAction.textContent = isLaunch ? '내 홍보 사례 올리기' : '내 사례 쓰기';
@@ -460,6 +462,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (queryInput.value.trim()) analyticsEvent('case_search', { area: previousArea, search_method: 'typed' });
   updateList();
+  if (previousArea === 'launch') showResults();
 });
 
 queryInput.addEventListener('input', syncClearQuery);
@@ -475,6 +478,7 @@ quickSearch.addEventListener('click', event => {
   if (!button) return;
   analyticsEvent('case_search', { area: previousArea, search_method: 'example' });
   updateList({ query: button.dataset.query });
+  if (previousArea === 'launch') showResults();
 });
 
 sourceFilters.addEventListener('click', event => {
@@ -487,8 +491,7 @@ categorySelect.addEventListener('change', () => updateList());
 
 document.querySelector('#browse-launch').addEventListener('click', () => {
   analyticsEvent('browse_cases_click', { area: 'launch' });
-  document.querySelector('#promotion-search-title').focus({ preventScroll: true });
-  scrollToSection(results);
+  showResults();
 });
 
 detail.addEventListener('click', event => {

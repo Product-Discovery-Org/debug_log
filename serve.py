@@ -15,7 +15,7 @@ from openai_drafts import generate
 
 STATIC = {
     "/", "/favicon.ico", "/index.html", "/draft.html", "/write.html", "/styles.css",
-    "/cases.js", "/case-view.js", "/promotion-search.js", "/app.js", "/draft.js", "/write.js",
+    "/analytics.js", "/cases.js", "/case-view.js", "/promotion-search.js", "/app.js", "/draft.js", "/write.js",
     "/images/promotion-hero.jpg", "/images/agent-hero.jpg",
 }
 COMMUNITY_DB = Path(__file__).resolve().parent / "state" / "casebook" / "community.sqlite3"
