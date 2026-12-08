@@ -36,31 +36,26 @@
           <div class="hero-copy">
             <p class="eyebrow" id="area-label">1인·소규모 팀 홍보 사례</p>
             <h1 id="area-title">혼자 만든 서비스,<br><em>어떻게 알렸을까?</em></h1>
-            <p class="hero-intro" id="area-intro">첫 홍보 글부터 후속 실험까지, 실제로 한 일과 조회·설치·가입·결제 결과를 비교해 보세요.</p>
-            <button class="hero-action search-submit" id="browse-launch" type="button">홍보 사례 보기 <span aria-hidden="true">↓</span></button>
-            <div id="hero-search" hidden>
+            <p class="hero-intro" id="area-intro">첫 홍보 글과 후속 실험에서 얻은 조회·설치·가입·결제 결과를 살펴보세요.</p>
+            <div id="hero-search">
+              <form id="search-form" class="search" role="search">
+                <label class="sr-only" for="query">홍보 고민, 방식 또는 서비스 검색</label>
+                <span class="search-icon" aria-hidden="true"></span>
+                <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="홍보 상황이나 고민을 적어보세요">
+                <button id="clear-query" class="clear-query" type="button" aria-label="검색어 지우기" hidden><span aria-hidden="true">×</span></button>
+                <button type="submit" class="search-submit">검색</button>
+              </form>
               <div class="quick-search" id="quick-search" role="group" aria-label="검색 예시"></div>
             </div>
+            <button class="hero-action" id="browse-launch" type="button">홍보 사례 보기 <span aria-hidden="true">↓</span></button>
           </div>
           <div class="hero-media" aria-hidden="true">
-            <img id="area-image" src="images/promotion-hero.jpg" width="1500" height="500" alt="">
+            <img id="area-image" src="images/promotion-hero.jpg" width="1672" height="941" alt="">
           </div>
         </div>
       </section>
 
       <section class="shell results" id="results" aria-labelledby="results-title">
-        <div class="promotion-search-panel" id="results-search">
-          <h2 id="promotion-search-title" tabindex="-1">어디가 힘들어요?</h2>
-          <div class="promotion-search-controls">
-            <form id="search-form" class="search" role="search">
-              <label class="sr-only" for="query">홍보 고민, 방식 또는 서비스 검색</label>
-              <span class="search-icon" aria-hidden="true"></span>
-              <input id="query" type="search" maxlength="160" autocomplete="off" placeholder="상황을 적어보세요">
-              <button id="clear-query" class="clear-query" type="button" aria-label="검색어 지우기" hidden><span aria-hidden="true">×</span></button>
-              <button type="submit" class="search-submit">검색</button>
-            </form>
-          </div>
-        </div>
         <div class="explore-results-heading">
           <h2 id="results-title" tabindex="-1">홍보 사례 탐색</h2>
           <p id="results-guide" class="results-guide"></p>
