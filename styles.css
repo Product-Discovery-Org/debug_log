@@ -292,6 +292,21 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .review-back { border: 0; padding: 0; background: transparent; }
 .review-list { display: grid; gap: 10px; padding: 0; list-style: none; }
 .review-list small { display: block; margin-top: 3px; color: var(--muted); }
+.review-sections { width: fit-content; margin-block: 16px 24px; }
+.analytics-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.analytics-heading h2 { margin: 0; }
+.analytics-heading select { min-height: 34px; border: 0; padding-inline: 8px; background: var(--surface); color: var(--text); }
+.analytics-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-block: 16px 8px; }
+.analytics-totals div { padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
+.analytics-totals dt { color: var(--muted); }
+.analytics-totals dd { margin: 2px 0 0; font-size: 1.45rem; font-weight: 750; }
+.analytics-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.analytics-table th, .analytics-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.analytics-table thead th { background: var(--accent-tint); color: var(--accent); }
+.analytics-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.analytics-table th:not(:first-child), .analytics-table td { text-align: right; white-space: nowrap; }
+.analytics-table tbody th { font-weight: 550; }
+.analytics-link { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
 .admin-detail-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .admin-delete { color: var(--open-text); }
 .admin-search { display: grid; gap: 5px; margin-top: 12px; }

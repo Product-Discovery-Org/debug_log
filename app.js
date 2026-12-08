@@ -505,7 +505,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link) return;
   const area = previousArea;
-  if (link.matches('.case-link, .related-cases a')) {
+  if (link.matches('.case-link')) {
     analyticsEvent('case_open', { area, case_id: link.hash.split('?')[0].slice('#case/'.length) });
   } else if (link.matches('#detail .source-link')) {
     analyticsEvent('source_click', { area, case_id: previousCase });

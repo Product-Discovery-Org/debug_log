@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="cases.js"></script>
   <script defer src="case-view.js"></script>
+  <script defer src="review-analytics.js"></script>
   <script defer src="review.js"></script>
 </head>
 <body>
@@ -26,6 +27,49 @@
       <div class="write-actions"><button type="submit" class="search-submit">관리 목록 열기</button></div>
     </form>
     <p id="review-message" class="write-feedback" role="status"></p>
+    <nav id="review-sections" class="review-sections source-filters" aria-label="어드민 메뉴" hidden>
+      <button id="review-cases-tab" type="button" aria-pressed="true">사례 관리</button>
+      <button id="review-analytics-tab" type="button" aria-pressed="false" aria-controls="review-analytics">유입 결산</button>
+    </nav>
+    <section id="review-analytics" class="review-analytics" aria-labelledby="analytics-title" hidden>
+      <div class="analytics-heading">
+        <div>
+          <h2 id="analytics-title">유입 결산</h2>
+          <p id="analytics-range" class="results-guide"></p>
+        </div>
+        <form id="analytics-period" class="source-filters">
+          <label class="sr-only" for="analytics-days">집계 기간</label>
+          <select id="analytics-days" name="days">
+            <option value="1">오늘</option>
+            <option value="7" selected>최근 7일</option>
+            <option value="30">최근 30일</option>
+          </select>
+          <button type="submit">조회</button>
+        </form>
+      </div>
+      <p id="analytics-status" role="status" class="results-guide"></p>
+      <div id="analytics-report" hidden>
+        <dl id="analytics-totals" class="analytics-totals"></dl>
+        <p id="analytics-actions" class="results-guide"></p>
+        <section aria-labelledby="analytics-sources-title">
+          <h3 id="analytics-sources-title">어디에서 왔나요?</h3>
+          <table class="analytics-table">
+            <thead><tr><th scope="col">유입 경로</th><th scope="col">방문</th><th scope="col">카드 클릭</th></tr></thead>
+            <tbody id="analytics-sources"></tbody>
+          </table>
+        </section>
+        <section aria-labelledby="analytics-cards-title">
+          <h3 id="analytics-cards-title">많이 누른 카드</h3>
+          <p id="analytics-cards-status" class="results-guide"></p>
+          <table id="analytics-card-table" class="analytics-table" hidden>
+            <thead><tr><th scope="col">사례</th><th scope="col">클릭</th></tr></thead>
+            <tbody id="analytics-cards"></tbody>
+          </table>
+        </section>
+        <p class="results-guide">방문은 세션 수, 카드 클릭은 누른 횟수예요. 오늘 수치에는 집계 지연이 있을 수 있어요.</p>
+      </div>
+      <p><a class="analytics-link" href="https://analytics.google.com/analytics/web/#/a355519398p568161443/reports/intelligenthome" target="_blank" rel="noopener noreferrer">Google Analytics에서 보기 ↗</a></p>
+    </section>
     <section id="external-inbox" class="review-inbox" aria-labelledby="external-list-title" hidden>
       <h2 id="external-list-title">외부 사례 검토 대기</h2>
       <p class="results-guide">블로그 피드와 Threads 검색에서 찾은 글은 원문을 확인한 뒤 공개할 수 있어요.</p>
