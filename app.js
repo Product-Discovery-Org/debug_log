@@ -439,6 +439,9 @@ function render() {
   previousCase = route.currentCase?.id;
   previousHash = location.hash;
   previousDataState = dataState;
+  if (onDetail || !route.id || dataState !== 'loading') {
+    analyticsPageView(route.area, onDetail ? 'case' : 'list', route.currentCase?.id);
+  }
 }
 
 function navigateTo(hash) {
@@ -455,6 +458,7 @@ function updateList(changes = {}) {
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (queryInput.value.trim()) analyticsEvent('case_search', { area: previousArea, search_method: 'typed' });
   updateList();
 });
 
@@ -468,7 +472,9 @@ clearQuery.addEventListener('click', () => {
 
 quickSearch.addEventListener('click', event => {
   const button = event.target.closest('[data-query]');
-  if (button) updateList({ query: button.dataset.query });
+  if (!button) return;
+  analyticsEvent('case_search', { area: previousArea, search_method: 'example' });
+  updateList({ query: button.dataset.query });
 });
 
 sourceFilters.addEventListener('click', event => {
@@ -480,6 +486,7 @@ statusSelect.addEventListener('change', () => updateList());
 categorySelect.addEventListener('change', () => updateList());
 
 document.querySelector('#browse-launch').addEventListener('click', () => {
+  analyticsEvent('browse_cases_click', { area: 'launch' });
   document.querySelector('#promotion-search-title').focus({ preventScroll: true });
   scrollToSection(results);
 });
@@ -492,6 +499,19 @@ detail.addEventListener('click', event => {
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   scrollToSection(section);
+});
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  const area = previousArea;
+  if (link.matches('.case-link, .related-cases a')) {
+    analyticsEvent('case_open', { area, case_id: link.hash.split('?')[0].slice('#case/'.length) });
+  } else if (link.matches('#detail .source-link')) {
+    analyticsEvent('source_click', { area, case_id: previousCase });
+  } else if (link.matches('#write-action, .participate a')) {
+    analyticsEvent('case_write_click', { area, entry_point: link.id ? 'header' : 'detail' });
+  }
 });
 
 document.querySelector('#reset').addEventListener('click', () => {
