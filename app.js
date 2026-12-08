@@ -43,6 +43,7 @@ const areaCopy = {
     placeholder: '예. 테스트 안 했는데 완료라고 해요',
     queryLabel: '증상, 업무 또는 프로젝트 검색',
     quick: ['검증 없는 완료', '이전 모델 지침', '잘못된 폴더'],
+    sources: [['', '전체 사례'], ['personal', '개인 사례'], ['github', '공개 사례']],
     guide: '직접 겪은 기록, 공개 운영 회고, 벤치마크는 확인한 범위가 서로 달라요.',
     category: '업무 전체',
   },
@@ -56,6 +57,7 @@ const areaCopy = {
     placeholder: '홍보 상황이나 고민을 적어보세요',
     queryLabel: '홍보 고민, 방식 또는 서비스 검색',
     quick: ['첫 글이 막혀요', '댓글이 안 달려요', '팔로워가 적어요', '설치로 안 이어져요'],
+    sources: [['', '전체'], ['github', '수집 사례'], ['personal', '직접 등록한 사례']],
     guide: '',
   },
 };
@@ -345,13 +347,15 @@ function renderArea(area) {
   document.querySelector('#area-title').replaceChildren(copy.headline[0], document.createElement('br'), emphasis);
   const illustration = document.querySelector('#area-image');
   if (illustration.getAttribute('src') !== copy.image) illustration.src = copy.image;
-  document.querySelector('#browse-launch').hidden = !isLaunch;
   document.querySelector('#category-control').hidden = isLaunch;
   const writeAction = document.querySelector('#write-action');
   writeAction.textContent = isLaunch ? '내 홍보 사례 올리기' : '내 사례 쓰기';
   writeAction.href = isLaunch ? 'write.html?area=launch' : 'write.html';
-  sourceFilters.querySelector('[data-source=personal]').textContent = isLaunch ? '직접 등록' : '개인 사례';
-  sourceFilters.querySelector('[data-source=github]').textContent = isLaunch ? '수집 사례' : '공개 사례';
+  for (const [source, label] of copy.sources) {
+    const button = sourceFilters.querySelector(`[data-source="${source}"]`);
+    button.textContent = label;
+    sourceFilters.append(button);
+  }
   document.querySelector('.hero-intro').textContent = copy.intro;
   queryInput.placeholder = copy.placeholder;
   queryInput.labels[0].textContent = copy.queryLabel;
@@ -488,11 +492,6 @@ sourceFilters.addEventListener('click', event => {
 
 statusSelect.addEventListener('change', () => updateList());
 categorySelect.addEventListener('change', () => updateList());
-
-document.querySelector('#browse-launch').addEventListener('click', () => {
-  analyticsEvent('browse_cases_click', { area: 'launch' });
-  showResults();
-});
 
 detail.addEventListener('click', event => {
   const button = event.target.closest('[data-detail-jump]');

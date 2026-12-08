@@ -444,20 +444,6 @@ h1, h2, h3 { line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 }
 .explore-page .hero h1 em { color: var(--accent); font-style: normal; }
 .explore-page .hero-intro { max-width: 34em; line-height: 1.72; }
-.hero-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  margin-top: 11px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #D5E6FC;
-  font-size: .88rem;
-  font-weight: 700;
-}
-.hero-action:hover { color: #FFF; text-decoration: underline; text-underline-offset: 3px; }
 .hero-media {
   overflow: hidden;
   border: 1px solid #1B3D952B;
