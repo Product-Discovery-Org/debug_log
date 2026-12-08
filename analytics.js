@@ -1,6 +1,6 @@
 const analyticsMeasurementId = 'G-Y4Z1QXZM3K';
 const analyticsEnabled = location.protocol === 'https:'
-  && ['debuglog.site', 'debug-log-phi.vercel.app'].includes(location.hostname);
+  && ['debuglog.site', 'www.debuglog.site', 'debug-log-phi.vercel.app'].includes(location.hostname);
 let analyticsPage;
 
 function analyticsPageView(area, screen, caseId) {
@@ -23,6 +23,13 @@ function analyticsPageView(area, screen, caseId) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
+    const query = new URLSearchParams(location.search);
+    for (const source of ['source', 'medium']) {
+      const value = query.get(`utm_${source}`);
+      if (value && /^[a-z][a-z0-9._-]{0,47}$/i.test(value)) {
+        window.gtag('set', `campaign_${source}`, value.toLowerCase());
+      }
+    }
     window.gtag('config', analyticsMeasurementId, {
       ...page,
       send_page_view: false,

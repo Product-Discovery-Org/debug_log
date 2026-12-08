@@ -27,6 +27,9 @@ const addStep = document.querySelector('#step-add');
 const appendSource = document.querySelector('#append-source');
 const appendStep = document.querySelector('#append-step');
 const stepTemplate = document.querySelector('#timeline-step');
+const reviewSections = document.querySelector('#review-sections');
+const casesTab = document.querySelector('#review-cases-tab');
+const analyticsTab = document.querySelector('#review-analytics-tab');
 const maxSteps = 8;
 let token;
 let cases = [];
@@ -75,9 +78,31 @@ function showDetail(visible) {
   detail.hidden = !visible;
   inbox.hidden = visible;
   externalInbox.hidden = visible;
+  reviewSections.hidden = visible;
   pageTitle.hidden = visible;
   detail.closest('main').classList.toggle('write-page', !visible);
 }
+
+casesTab.addEventListener('click', () => {
+  analyticsPanel.hidden = true;
+  analyticsTab.setAttribute('aria-pressed', 'false');
+  casesTab.setAttribute('aria-pressed', 'true');
+  showDetail(false);
+});
+
+analyticsTab.addEventListener('click', () => {
+  inbox.hidden = true;
+  externalInbox.hidden = true;
+  analyticsPanel.hidden = false;
+  casesTab.setAttribute('aria-pressed', 'false');
+  analyticsTab.setAttribute('aria-pressed', 'true');
+  if (analyticsContent.hidden) analyticsForm.requestSubmit();
+});
+
+analyticsForm.addEventListener('submit', event => {
+  event.preventDefault();
+  loadAnalyticsReport(days => request(null, `analytics&days=${encodeURIComponent(days)}`), cases);
+});
 
 function openCase(item) {
   selected = item;

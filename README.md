@@ -16,6 +16,8 @@ Python 3.12 이상에서 `python3 serve.py`를 실행한 뒤 `http://127.0.0.1:1
 
 기존 서버 변수는 `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `CRON_SECRET`, `DEBUGLOG_REVIEW_TOKEN`, `OPENAI_API_KEY`입니다. GitHub 조회에 필요하면 `CASEBOOK_GITHUB_TOKEN`(공개 저장소 읽기 전용)을 사용합니다. 기존 기본 스키마를 처음 준비할 때만 해당 DB 환경에서 `python3 production_store.py`를 실행합니다. 외부 후보 테이블은 첫 수집이나 프로젝트 공개 때, 추가 과정 테이블은 기존 사례에 처음 원문을 추가할 때 생성합니다.
 
+`/review.html`의 **유입 결산**은 [Google Analytics Data API](https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart)로 한국 시간 기준 오늘·최근 7일·최근 30일을 조회합니다. GA4 속성 `568161443`의 뷰어 권한을 가진 전용 서비스 계정 JSON을 Vercel 서버 비밀 변수 `DEBUGLOG_GA4_SERVICE_ACCOUNT`에 저장합니다. 카드별 집계에는 이벤트 범위 맞춤 측정기준 `case_id`가 필요합니다.
+
 ## 수집과 운영자 검토
 
 Vercel Cron의 기존 `/api/crawl`은 매일 한국 시간 오전 9시에 수집 경로를 독립 실행합니다.

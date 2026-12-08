@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from api import community_endpoint, crawl, review
+import analytics_report
 import external_cases
 import github_cases
 import launch_recaps
@@ -480,6 +481,52 @@ def published_recaps(page, base):
     )
 
 
+def review_analytics(page, base):
+    url = base + "/api/review?action=analytics&days="
+    headers = {"Authorization": f"Bearer {TOKEN}"}
+    assert page.request.get(url + "7").status == 401
+    assert page.request.get(url + "365", headers=headers).status == 400
+    response = page.request.get(url + "7", headers=headers)
+    assert response.status == 503 and response.headers["cache-control"] == "no-store"
+
+    cases = page.request.get(base + "/api/review", headers=headers).json()
+    case = cases[0]
+
+    def row(name, count):
+        return {"dimensionValues": [{"value": name}], "metricValues": [{"value": str(count)}]}
+
+    reports = [
+        {"rows": [{"metricValues": [{"value": "6"}, {"value": "8"}, {"value": "12"}]}]},
+        {"rows": [row("case_open", 5), row("source_click", 1)]},
+        {"rows": [row("threads / social", 3), row("(direct) / (none)", 5)]},
+        {"rows": [row("threads / social", 2), row("(direct) / (none)", 3)]},
+    ]
+    card_report = {"rows": [row(case["id"], 4), row("(not set)", 1)]}
+    page.goto(base + "/review.html")
+    expect(page.get_by_role("button", name="유입 결산")).to_be_hidden()
+    page.locator("#review-token").fill(TOKEN)
+    page.get_by_role("button", name="관리 목록 열기").click()
+    with (
+        patch.dict(os.environ, {analytics_report.CREDENTIALS_ENV: "test"}),
+        patch.object(analytics_report, "access_token", return_value="test"),
+        patch.object(analytics_report, "query_reports", side_effect=[reports, [card_report], [{}, {}, {}, {}]]) as query,
+    ):
+        page.get_by_role("button", name="유입 결산").click()
+        expect(page.locator("#analytics-totals")).to_contain_text("5회")
+        expect(page.locator("#analytics-sources").get_by_role("row", name="threads / social 3건 2회")).to_be_visible()
+        expect(page.locator("#analytics-cards").get_by_role("link", name=case["title"])).to_be_visible()
+        page.set_viewport_size({"width": 360, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile analytics overflows"
+        page.locator("#analytics-days").select_option("30")
+        page.get_by_role("button", name="조회", exact=True).click()
+        expect(page.get_by_text("표시할 카드 클릭이 없어요.")).to_be_visible()
+        start = datetime.fromisoformat(query.call_args.args[1][0]["dateRanges"][0]["startDate"])
+        end = datetime.fromisoformat(query.call_args.args[1][0]["dateRanges"][0]["endDate"])
+        assert (end - start).days == 29
+    page.get_by_role("button", name="사례 관리", exact=True).click()
+    expect(page.get_by_role("heading", name="게시된 사례")).to_be_visible()
+
+
 def smoke(base, local=False):
     with sync_playwright() as p:
         chromium = shutil.which("chromium")
@@ -489,6 +536,8 @@ def smoke(base, local=False):
         page.on("pageerror", lambda error: errors.append(str(error)))
         explore(page, base)
         if local:
+            review_analytics(page, base)
+            page.set_viewport_size({"width": 1280, "height": 900})
             manage_and_write(page, base)
             submit_promotion(page, base)
             projects_from_links(page, base)
