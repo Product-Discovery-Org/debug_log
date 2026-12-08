@@ -1,5 +1,7 @@
 const params = new URLSearchParams(location.search);
 const isPromotion = params.get('area') === 'launch';
+const analyticsArea = isPromotion ? 'launch' : 'ai';
+analyticsPageView(analyticsArea, 'write');
 const headingText = isPromotion ? '내 홍보 사례 올리기' : '내 사례 쓰기';
 const form = document.querySelector(isPromotion ? '#promotion-form' : '#case-form');
 const preview = document.querySelector('#case-preview');
@@ -176,6 +178,7 @@ publish.addEventListener('click', async () => {
       related: originCase?.related || originCase?.id || '',
     };
     const data = await send('publish', { ...publication, id: draft.id, writer: writerId() });
+    analyticsEvent('case_published', { area: analyticsArea });
     if (readStorage(storageKey)?.id === draft.id) localStorage.removeItem(storageKey);
     location.assign(`index.html#case/${data.id}`);
   } catch (error) {
